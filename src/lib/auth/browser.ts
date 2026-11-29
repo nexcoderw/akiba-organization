@@ -178,13 +178,17 @@ export async function requestOwnerFlow(
       );
     headers.set("x-owner-csrf-token", csrf);
   }
+  const timeoutMilliseconds =
+    process.env.NODE_ENV === "development" && step === "login"
+      ? 125_000
+      : 25_000;
   const response = await fetch(path, {
     method: "POST",
     headers,
     body: JSON.stringify(body),
     cache: "no-store",
     redirect: "error",
-    signal: AbortSignal.timeout(25000),
+    signal: AbortSignal.timeout(timeoutMilliseconds),
   });
   const data: unknown = await response.json().catch(() => null);
   if (response.ok) return data;
