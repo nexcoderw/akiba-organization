@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useRef, type Ref } from "react";
+import { useEffect, useId, useRef, type Ref } from "react";
 import { LogoutButton } from "@/components/auth/logout-button";
 import { Button } from "@/components/shared/button";
 import { Icon } from "@/components/shared/icon";
@@ -32,6 +32,8 @@ export function Navbar({
   onToggleNavigation: () => void;
 }) {
   const headerRef = useRef<HTMLElement>(null);
+  const notificationsId = useId();
+  const settingsId = useId();
 
   // Adds a soft shadow once the page scrolls under the bar. Toggled on the DOM
   // directly, so scrolling never triggers a React render.
@@ -84,6 +86,54 @@ export function Navbar({
       </div>
 
       <div className={styles.account}>
+        <div className={styles.utilities}>
+          <div className={styles.notificationControl}>
+            <Button
+              className={styles.utilityButton}
+              variant="ghost"
+              size="sm"
+              icon={<Icon name="notifications" />}
+              aria-label="Notifications, 0 unread"
+              title="Notifications"
+              popoverTarget={notificationsId}
+            />
+            <span className={styles.unreadCount} aria-hidden="true">
+              0
+            </span>
+          </div>
+          <Button
+            className={styles.utilityButton}
+            variant="ghost"
+            size="sm"
+            icon={<Icon name="settings" />}
+            aria-label="Settings"
+            title="Settings"
+            popoverTarget={settingsId}
+          />
+          <section
+            className={styles.utilityPanel}
+            id={notificationsId}
+            popover="auto"
+            aria-labelledby={`${notificationsId}-title`}
+          >
+            <h2 id={`${notificationsId}-title`}>Notifications</h2>
+            <p>No notifications yet.</p>
+          </section>
+          <section
+            className={styles.utilityPanel}
+            id={settingsId}
+            popover="auto"
+            aria-labelledby={`${settingsId}-title`}
+          >
+            <h2 id={`${settingsId}-title`}>Account settings</h2>
+            <dl className={styles.accountDetails}>
+              <dt>Name</dt>
+              <dd>{displayName}</dd>
+              <dt>Email</dt>
+              <dd>{email}</dd>
+            </dl>
+          </section>
+        </div>
         <div className={styles.user}>
           <span className={styles.avatar} aria-hidden="true">
             {initials(displayName)}
