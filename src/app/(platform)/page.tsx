@@ -2,6 +2,7 @@ import { Suspense } from "react";
 import { redirect } from "next/navigation";
 import { AuthNotice } from "@/components/auth/auth-notice";
 import { AuthScreen } from "@/components/auth/auth-screen";
+import { readOrganizationEntitlements } from "@/lib/auth/entitlements.server";
 import { getSession } from "@/lib/auth/session.server";
 import { Icon } from "@/components/shared/icon";
 import { LoadingState } from "@/components/shared/loading-state";
@@ -9,6 +10,26 @@ import styles from "./page.module.css";
 
 // The workspace may redirect after checking the request's organization session.
 export const instant = false;
+
+async function PlanFeatures() {
+  const features = await readOrganizationEntitlements();
+  const hasRoles = features?.includes("organization.roles_management");
+  return (
+    <div className={styles.note}>
+      <Icon name="key" />
+      <div>
+        <h2>Roles &amp; Permissions</h2>
+        <p>
+          {features === null
+            ? "We couldn’t check your plan features. Refresh to try again."
+            : hasRoles
+              ? "Included in your plan. Role management is coming soon."
+              : "Your current subscription doesn’t include this feature."}
+        </p>
+      </div>
+    </div>
+  );
+}
 
 async function AccountLanding() {
   const result = await getSession();
@@ -32,10 +53,9 @@ async function AccountLanding() {
       <h1>Welcome back, {result.session.displayName}.</h1>
       <p>You&apos;re signed in to the Akiba Organization Portal.</p>
       <p className={styles.account}>{result.session.email}</p>
-      <div className={styles.note}>
-        <Icon name="lock" />
-        <p>Your session is tied to your organization access.</p>
-      </div>
+      <Suspense fallback={<p>Checking plan access…</p>}>
+        <PlanFeatures />
+      </Suspense>
     </section>
   );
 }
