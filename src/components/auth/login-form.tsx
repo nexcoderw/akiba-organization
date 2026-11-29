@@ -197,6 +197,7 @@ export function LoginForm({ invitation }: { invitation?: EnrollmentStart }) {
               name="email"
               label="Email"
               type="email"
+              placeholder="you@company.com"
               autoComplete="username"
               maxLength={254}
               required
@@ -216,6 +217,9 @@ export function LoginForm({ invitation }: { invitation?: EnrollmentStart }) {
               id="owner-password"
               name="password"
               label="Password"
+              placeholder={
+                registering ? "Create a password" : "Enter your password"
+              }
               autoComplete={registering ? "new-password" : "current-password"}
               minLength={registering ? 8 : undefined}
               maxLength={4096}
@@ -234,6 +238,7 @@ export function LoginForm({ invitation }: { invitation?: EnrollmentStart }) {
               id="owner-confirm-password"
               name="confirmPassword"
               label="Confirm password"
+              placeholder="Re-enter your password"
               autoComplete="new-password"
               maxLength={4096}
               error={
@@ -256,7 +261,11 @@ export function LoginForm({ invitation }: { invitation?: EnrollmentStart }) {
               required
             />
           )}
-          <Button type="submit" disabled={codeRequested && code.length !== 6}>
+          <Button
+            type="submit"
+            icon={codeRequested ? undefined : <Icon name="email" />}
+            disabled={codeRequested && code.length !== 6}
+          >
             {emailChallenge ? "Verify email code" : "Send email code"}
           </Button>
           {emailChallenge && (
