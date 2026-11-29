@@ -188,8 +188,22 @@ export async function requestOwnerFlow(
   });
   const data: unknown = await response.json().catch(() => null);
   if (response.ok) return data;
+  if (step === "send-code" && response.status === 403) {
+    throw new Error(
+      "We couldn't verify your setup session. Reopen the invitation from your email and continue with the password you set.",
+    );
+  }
   if (response.status === 429)
     throw new Error("Wait a minute before requesting another code.");
+  if (
+    step === "login" &&
+    response.status === 403 &&
+    isRecord(data) &&
+    data.code === "OWNER_ORGANIZATION_PENDING"
+  )
+    throw new Error(
+      "Your organization is awaiting activation. Contact your platform administrator.",
+    );
   if (
     step === "login" &&
     isRecord(data) &&
@@ -216,6 +230,17 @@ export async function requestOwnerFlow(
     if (response.status === 409) {
       throw new Error("Account setup has changed. Reopen your invitation.");
     }
+  }
+  if (step === "send-code") {
+    const reference =
+      isRecord(data) &&
+      typeof data.requestId === "string" &&
+      /^req_[0-9a-f-]{36}$/u.test(data.requestId)
+        ? ` Request ID: ${data.requestId}.`
+        : "";
+    throw new Error(
+      `We couldn't confirm that an email code was sent. Check your inbox, then wait a minute before trying again.${reference}`,
+    );
   }
   throw new Error("We couldn't complete this step. Please try again.");
 }
