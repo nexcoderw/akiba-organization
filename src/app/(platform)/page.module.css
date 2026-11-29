@@ -1,33 +1,6 @@
-.workspace {
-  min-block-size: 100dvh;
-  background: var(--ui-surface);
-  color: var(--ui-text);
-}
-.header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  flex-wrap: wrap;
-  gap: 1.5rem;
-  padding: 1.5rem clamp(1.25rem, 5vw, 5rem);
-  border-block-end: 1px solid var(--ui-border);
-}
-.brand {
-  text-decoration: none;
-  color: var(--ui-primary);
-  font-size: 2rem;
-  font-weight: 700;
-  letter-spacing: -0.06em;
-}
-.brand:focus-visible {
-  outline: 2px solid var(--ui-primary);
-  outline-offset: 4px;
-  border-radius: 0.25rem;
-}
 .welcome {
   max-inline-size: 56rem;
   margin-inline: auto;
-  padding: clamp(2.5rem, 8vw, 6rem) 1.25rem;
 }
 .welcome h1 {
   margin-block: 1.5rem 1rem;
