@@ -5,17 +5,34 @@ import {
   AlertCircleIcon,
   ArrowDown01Icon,
   ArrowRight01Icon,
+  Building02Icon,
   Cancel01Icon,
+  Cash01Icon,
+  ChartBarLineIcon,
+  CreditCardIcon,
+  DashboardSquare01Icon,
   InformationCircleIcon,
+  Invoice01Icon,
+  Key01Icon,
   LockPasswordIcon,
   Login03Icon,
+  Logout01Icon,
   Mail01Icon,
   Menu01Icon,
+  Notification01Icon,
+  PackageIcon,
+  Settings01Icon,
+  ShoppingBag01Icon,
+  ShoppingCart01Icon,
+  Store01Icon,
   TextAlignLeftIcon,
   Tick02Icon,
+  TruckIcon,
+  UserGroupIcon,
   UserIcon,
   ViewIcon,
   ViewOffSlashIcon,
+  Wallet01Icon,
 } from "@hugeicons/core-free-icons";
 import {
   HugeiconsIcon,
@@ -26,34 +43,70 @@ import styles from "./icon.module.css";
 
 export type IconName =
   | "arrow-right"
+  | "audit"
+  | "branches"
+  | "cash"
   | "check"
   | "chevron-down"
   | "close"
+  | "dashboard"
   | "email"
   | "eye"
   | "eye-off"
   | "error"
+  | "expenses"
   | "info"
+  | "inventory"
+  | "invoice"
+  | "key"
   | "list"
   | "login"
   | "lock"
+  | "logout"
+  | "notifications"
+  | "payments"
+  | "products"
+  | "purchasing"
+  | "reports"
+  | "sales"
+  | "settings"
+  | "suppliers"
+  | "team"
   | "text"
   | "user"
   | "warning";
 
 const icons: Record<IconName, IconSvgElement> = {
   "arrow-right": ArrowRight01Icon,
+  audit: InformationCircleIcon,
+  branches: Building02Icon,
+  cash: Cash01Icon,
   check: Tick02Icon,
   "chevron-down": ArrowDown01Icon,
   close: Cancel01Icon,
+  dashboard: DashboardSquare01Icon,
   email: Mail01Icon,
   eye: ViewIcon,
   "eye-off": ViewOffSlashIcon,
   error: AlertCircleIcon,
+  expenses: Wallet01Icon,
   info: InformationCircleIcon,
+  inventory: PackageIcon,
+  invoice: Invoice01Icon,
+  key: Key01Icon,
   list: Menu01Icon,
   login: Login03Icon,
   lock: LockPasswordIcon,
+  logout: Logout01Icon,
+  notifications: Notification01Icon,
+  payments: CreditCardIcon,
+  products: Store01Icon,
+  purchasing: ShoppingBag01Icon,
+  reports: ChartBarLineIcon,
+  sales: ShoppingCart01Icon,
+  settings: Settings01Icon,
+  suppliers: TruckIcon,
+  team: UserGroupIcon,
   text: TextAlignLeftIcon,
   user: UserIcon,
   warning: Alert02Icon,

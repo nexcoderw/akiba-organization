@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, type ReactNode } from "react";
-import { Button } from "@/components/shared/button";
+import { Button, type ButtonProps } from "@/components/shared/button";
 import { Icon } from "@/components/shared/icon";
 import { AuthRequestError, endSession } from "@/lib/auth/browser";
 import styles from "./logout-button.module.css";
@@ -11,11 +11,13 @@ export function LogoutButton({
   disabled,
   fullWidth = false,
   icon,
+  size,
 }: {
   label?: string;
   disabled?: boolean;
   fullWidth?: boolean;
   icon?: ReactNode;
+  size?: ButtonProps["size"];
 }) {
   const [error, setError] = useState<string>();
   return (
@@ -26,6 +28,7 @@ export function LogoutButton({
         fullWidth={fullWidth}
         loadingLabel="Signing out…"
         icon={icon ?? <Icon name="arrow-right" />}
+        size={size}
         onClick={async () => {
           setError(undefined);
           try {
