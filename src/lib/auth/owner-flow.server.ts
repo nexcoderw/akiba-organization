@@ -92,11 +92,15 @@ export async function ownerFlow(operation: string, request: Request) {
       upstreamHeaders.set("x-owner-csrf-token", csrf);
     }
 
+    const timeoutMilliseconds =
+      process.env.NODE_ENV === "development" && step === "login"
+        ? 120_000
+        : 20_000;
     const upstream = await fetch(`${config.apiOrigin}/api/v1${paths[step]}`, {
       method: "POST",
       cache: "no-store",
       redirect: "error",
-      signal: AbortSignal.timeout(20000),
+      signal: AbortSignal.timeout(timeoutMilliseconds),
       headers: upstreamHeaders,
       body: JSON.stringify(input),
     });
