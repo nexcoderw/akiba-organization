@@ -21,8 +21,6 @@ export const navigationLinks = {
     { label: "Roles & permissions", icon: "key" },
     { label: "Audit logs", icon: "audit" },
     { label: "Security", icon: "lock" },
-    { label: "Notifications", icon: "notifications" },
-    { label: "Settings", icon: "settings" },
   ],
 } satisfies {
   available: readonly (NavigationItem & { href: string })[];
