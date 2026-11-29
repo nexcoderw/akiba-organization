@@ -23,8 +23,16 @@ const paths = {
 
 const headers = { "Cache-Control": "private, no-store, max-age=0" };
 
-function failed(status: number, code?: string) {
-  return Response.json({ code }, { status, headers });
+function failed(
+  status: number,
+  code?: string,
+  upstreamRequestId?: string | null,
+) {
+  const requestId =
+    upstreamRequestId && /^req_[0-9a-f-]{36}$/u.test(upstreamRequestId)
+      ? upstreamRequestId
+      : undefined;
+  return Response.json({ code, requestId }, { status, headers });
 }
 
 function validInput(step: keyof typeof paths, input: unknown): boolean {
@@ -108,10 +116,13 @@ export async function ownerFlow(operation: string, request: Request) {
       return failed(
         upstream.status,
         isRecord(body) &&
-          ((step === "login" && body.code === "OWNER_ACCOUNT_NOT_FOUND") ||
+          ((step === "login" &&
+            (body.code === "OWNER_ACCOUNT_NOT_FOUND" ||
+              body.code === "OWNER_ORGANIZATION_PENDING")) ||
             (step === "register" && body.code === "PASSWORD_POLICY_VIOLATION"))
           ? body.code
           : undefined,
+        step === "send-code" ? upstream.headers.get("x-request-id") : undefined,
       );
     if (!isRecord(body)) return failed(502);
 
