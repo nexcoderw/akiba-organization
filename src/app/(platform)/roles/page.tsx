@@ -29,11 +29,11 @@ async function Workspace({ searchParams }: Props) {
   };
   const result = await readRoles(query);
   if (result.kind === "signed-out") redirect("/login?expired=1&next=%2Froles");
+  if (result.kind === "ready")
+    return <RolesWorkspace data={result.data} query={query} />;
   return (
     <RolesPage>
-      {result.kind === "ready" ? (
-        <RolesWorkspace data={result.data} query={query} />
-      ) : result.kind === "locked" ? (
+      {result.kind === "locked" ? (
         <RoleNotice title="Your plan doesn’t include Roles & Permissions">
           Ask your platform administrator about a plan that includes custom
           roles.
