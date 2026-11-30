@@ -101,16 +101,20 @@
   outline-offset: 2px;
 }
 
-.cue {
+.actions {
+  position: relative;
+  z-index: 1;
   display: flex;
   align-items: center;
   gap: var(--space-1);
   margin-block-start: auto;
   padding-block-start: var(--space-3);
   border-block-start: 1px solid var(--ui-divider);
-  color: var(--ui-primary);
-  font-size: var(--text-small);
-  font-weight: var(--weight-semibold);
+}
+
+.actions .delete:hover:not(:disabled) {
+  background: var(--ui-danger-surface);
+  color: var(--ui-danger);
 }
 
 @media (prefers-reduced-motion: reduce) {
