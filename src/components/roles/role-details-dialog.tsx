@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useId, useState } from "react";
+import { useId, useState, type CSSProperties } from "react";
 import { Button } from "@/components/shared/button";
 import { Dialog } from "@/components/shared/dialog";
 import { Icon } from "@/components/shared/icon";
@@ -10,8 +10,20 @@ import { roleStatus } from "./role-card";
 import { RoleFields, RoleForm } from "./role-form";
 import styles from "./role-details-dialog.module.css";
 
+function initials(name: string) {
+  return name
+    .trim()
+    .split(/\s+/u)
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((part) => Array.from(part)[0] ?? "")
+    .join("")
+    .toLocaleUpperCase();
+}
+
 export function RoleDetailsDialog({
   role,
+  loading,
   members,
   firstMemberHref,
   nextMemberHref,
@@ -21,6 +33,7 @@ export function RoleDetailsDialog({
   onDeleted,
 }: {
   role: Role;
+  loading: boolean;
   members: readonly RoleMember[];
   firstMemberHref?: string;
   nextMemberHref?: string;
@@ -32,16 +45,20 @@ export function RoleDetailsDialog({
   const removeId = useId();
   const [confirmDelete, setConfirmDelete] = useState(false);
   const [pending, setPending] = useState(false);
-  const deleting = confirmDelete && role.editable;
+  const editable = !loading && role.editable;
+  const deleting = confirmDelete && editable;
 
   return (
     <Dialog
       title={
-        deleting ? (
-          "Delete role"
-        ) : (
-          <span className={styles.title}>{role.name}</span>
-        )
+        <span className={styles.heading}>
+          <span className={styles.mark} data-danger={deleting}>
+            <Icon
+              name={deleting ? "warning" : role.isSystem ? "lock" : "key"}
+            />
+          </span>
+          <span>{deleting ? "Delete role" : role.name}</span>
+        </span>
       }
       size="large"
       returnFocus={returnFocus}
@@ -51,6 +68,7 @@ export function RoleDetailsDialog({
         deleting ? (
           <>
             <Button
+              className={styles.action}
               variant="secondary"
               disabled={pending}
               onClick={() => setConfirmDelete(false)}
@@ -58,6 +76,7 @@ export function RoleDetailsDialog({
               Cancel
             </Button>
             <Button
+              className={styles.action}
               variant="danger"
               type="submit"
               form={removeId}
@@ -67,16 +86,19 @@ export function RoleDetailsDialog({
               Delete role
             </Button>
           </>
-        ) : role.editable ? (
+        ) : editable ? (
           <>
             <Button
-              variant="secondary"
+              variant="ghost"
+              className={`${styles.action} ${styles.remove}`}
+              icon={<Icon name="close" />}
               disabled={pending}
               onClick={() => setConfirmDelete(true)}
             >
               Delete role
             </Button>
             <Button
+              className={styles.action}
               icon={<Icon name="edit" />}
               disabled={pending}
               onClick={onEdit}
@@ -90,8 +112,9 @@ export function RoleDetailsDialog({
       {deleting ? (
         <div className={styles.confirmation}>
           <p>
-            Delete <strong>{role.name}</strong>? Teammates will lose any access
-            granted through this role. The change will appear in the audit log.
+            <strong>{role.name}</strong> will be disabled. Teammates will lose
+            any access granted by this role. The change will appear in the audit
+            log.
           </p>
           <RoleForm
             id={removeId}
@@ -111,61 +134,110 @@ export function RoleDetailsDialog({
             </div>
             <div>
               <dt>Status</dt>
-              <dd>{roleStatus(role)}</dd>
+              <dd>
+                <span
+                  className={styles.badge}
+                  data-tone={
+                    role.isSystem
+                      ? "protected"
+                      : role.isActive
+                        ? "active"
+                        : undefined
+                  }
+                >
+                  {roleStatus(role)}
+                </span>
+              </dd>
             </div>
             <div className={styles.description}>
               <dt>Description</dt>
               <dd>{role.description ?? "No description added."}</dd>
             </div>
           </dl>
-          {role.assignable && (
+          {loading && (
+            <div className={styles.loading} role="status">
+              <p>Loading role details…</p>
+              <div className={styles.skeleton} aria-hidden="true">
+                <span />
+                <span />
+              </div>
+            </div>
+          )}
+          {!loading && role.assignable && (
             <section className={styles.team}>
-              <h3>Team assignments</h3>
+              <header className={styles.teamHeading}>
+                <h3>Team assignments</h3>
+                <p>Assign or remove this role for eligible teammates.</p>
+              </header>
               {members.length ? (
-                <ul className={styles.members} role="list">
-                  {members.map((member) => (
-                    <li key={member.id}>
-                      <div>
-                        <strong>{member.name}</strong>
-                        <p>{member.assigned ? "Assigned" : "Not assigned"}</p>
-                      </div>
-                      <RoleForm
-                        successMessage={
-                          member.assigned ? "Role removed." : "Role assigned."
-                        }
-                        onPendingChange={setPending}
+                <div className={styles.table}>
+                  {/* Column labels; each row already exposes the same info to assistive tech. */}
+                  <div className={styles.tableHead} aria-hidden="true">
+                    <span>Teammate</span>
+                    <span>Status</span>
+                    <span>Action</span>
+                  </div>
+                  <ul className={styles.members} role="list">
+                    {members.map((member, index) => (
+                      <li
+                        key={member.id}
+                        style={{ "--i": index } as CSSProperties}
                       >
-                        <RoleFields role={role} action="assignments" />
-                        <input
-                          type="hidden"
-                          name="membershipId"
-                          value={member.id}
-                        />
-                        <input
-                          type="hidden"
-                          name="membershipVersion"
-                          value={member.version}
-                        />
-                        <input
-                          type="hidden"
-                          name="assign"
-                          value={String(!member.assigned)}
-                        />
-                        <Button
-                          type="submit"
-                          variant="secondary"
-                          size="sm"
-                          disabled={pending}
-                          aria-label={`${member.assigned ? "Remove role from" : "Assign role to"} ${member.name}`}
+                        <div className={styles.memberIdentity}>
+                          <span
+                            className={styles.memberMark}
+                            aria-hidden="true"
+                          >
+                            {initials(member.name)}
+                          </span>
+                          <strong>{member.name}</strong>
+                        </div>
+                        <span
+                          className={styles.memberStatus}
+                          data-assigned={member.assigned}
                         >
-                          {member.assigned ? "Remove role" : "Assign role"}
-                        </Button>
-                      </RoleForm>
-                    </li>
-                  ))}
-                </ul>
+                          {member.assigned ? "Assigned" : "Not assigned"}
+                        </span>
+                        <RoleForm
+                          successMessage={
+                            member.assigned ? "Role removed." : "Role assigned."
+                          }
+                          onPendingChange={setPending}
+                        >
+                          <RoleFields role={role} action="assignments" />
+                          <input
+                            type="hidden"
+                            name="membershipId"
+                            value={member.id}
+                          />
+                          <input
+                            type="hidden"
+                            name="membershipVersion"
+                            value={member.version}
+                          />
+                          <input
+                            type="hidden"
+                            name="assign"
+                            value={String(!member.assigned)}
+                          />
+                          <Button
+                            type="submit"
+                            variant="secondary"
+                            size="sm"
+                            disabled={pending}
+                            aria-label={`${member.assigned ? "Remove role from" : "Assign role to"} ${member.name}`}
+                          >
+                            {member.assigned ? "Remove role" : "Assign role"}
+                          </Button>
+                        </RoleForm>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
               ) : (
-                <p>No eligible teammates on this page.</p>
+                <p className={styles.empty}>
+                  No eligible teammates on this page.
+                </p>
               )}
               {!pending && (firstMemberHref || nextMemberHref) && (
                 <nav className={styles.memberPages} aria-label="Teammate pages">
