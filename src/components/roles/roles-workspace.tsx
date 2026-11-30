@@ -9,6 +9,7 @@ import { Icon } from "@/components/shared/icon";
 import { ListSearch } from "@/components/shared/list-search";
 import { PageHeader, PageToolbar } from "@/components/shared/page-header";
 import { StatusFilter } from "@/components/shared/status-filter";
+import { useToast } from "@/components/shared/toast";
 import type { Role, RoleWorkspace } from "@/lib/roles/contracts";
 import type { RoleQuery } from "@/lib/roles/roles.server";
 import { RoleCard, roleStatus } from "./role-card";
@@ -77,6 +78,7 @@ export function RolesWorkspace({
   query: RoleQuery;
 }) {
   const router = useRouter();
+  const toast = useToast();
   const [pending, navigate] = useTransition();
   const [term, setTerm] = useState("");
   const [status, setStatus] = useState<Status>();
@@ -109,18 +111,20 @@ export function RolesWorkspace({
         data.canCreate ? (
           <Button
             icon={<Icon name="add" />}
-            onClick={(event) => setEditor({ trigger: event.currentTarget })}
+            aria-haspopup={data.writesEnabled ? "dialog" : undefined}
+            onClick={(event) => {
+              if (!data.writesEnabled) {
+                toast.warning("Role creation is currently paused.");
+                return;
+              }
+              setEditor({ trigger: event.currentTarget });
+            }}
           >
-            Create role
+            Add role
           </Button>
         ) : undefined
       }
     >
-      {!data.writesEnabled && (
-        <RoleNotice title="Role changes are unavailable">
-          You can still view the roles in your organization.
-        </RoleNotice>
-      )}
       <section
         className={styles.registry}
         aria-label="Organization roles"
