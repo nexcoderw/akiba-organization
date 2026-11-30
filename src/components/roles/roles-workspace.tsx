@@ -13,6 +13,7 @@ import { useToast } from "@/components/shared/toast";
 import type { Role, RoleWorkspace } from "@/lib/roles/contracts";
 import type { RoleQuery } from "@/lib/roles/roles.server";
 import { RoleCard, roleStatus } from "./role-card";
+import { RoleDeleteDialog } from "./role-delete-dialog";
 import { RoleDetailsDialog } from "./role-details-dialog";
 import { RoleEditorDialog } from "./role-form";
 import styles from "./roles-workspace.module.css";
@@ -84,6 +85,10 @@ export function RolesWorkspace({
   const [status, setStatus] = useState<Status>();
   const [editor, setEditor] = useState<{
     role?: Role;
+    trigger: HTMLElement | null;
+  } | null>(null);
+  const [deletion, setDeletion] = useState<{
+    role: Role;
     trigger: HTMLElement | null;
   } | null>(null);
   const [detailsTrigger, setDetailsTrigger] =
@@ -175,6 +180,8 @@ export function RolesWorkspace({
                 <RoleCard
                   role={role}
                   onOpen={(trigger) => openDetails(role, trigger)}
+                  onEdit={(trigger) => setEditor({ role, trigger })}
+                  onDelete={(trigger) => setDeletion({ role, trigger })}
                 />
               </li>
             ))}
@@ -221,7 +228,17 @@ export function RolesWorkspace({
           </nav>
         )}
       </section>
-      {editor ? (
+      {deletion ? (
+        <RoleDeleteDialog
+          role={deletion.role}
+          returnFocus={deletion.trigger}
+          onClose={() => setDeletion(null)}
+          onDeleted={() => {
+            setDeletion(null);
+            if (dialogRole?.id === deletion.role.id) closeDetails();
+          }}
+        />
+      ) : editor ? (
         <RoleEditorDialog
           role={editor.role}
           returnFocus={editor.trigger}
@@ -250,7 +267,10 @@ export function RolesWorkspace({
             if (confirmedRole)
               setEditor({ role: confirmedRole, trigger: detailsTrigger });
           }}
-          onDeleted={closeDetails}
+          onDelete={() => {
+            if (confirmedRole)
+              setDeletion({ role: confirmedRole, trigger: detailsTrigger });
+          }}
         />
       ) : null}
     </RolesPage>
