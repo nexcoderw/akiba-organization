@@ -3,18 +3,11 @@
 import { usePathname } from "next/navigation";
 import { useRef, useState, type KeyboardEvent, type ReactNode } from "react";
 import { useOwnerSession } from "@/components/auth/session-provider";
-import type { NavigationItem } from "@/constant/navigation-links";
 import { Navbar } from "./navbar";
 import { Sidebar } from "./sidebar";
 import styles from "./organization-layout.module.css";
 
-export function OrganizationLayout({
-  children,
-  links,
-}: {
-  children: ReactNode;
-  links: readonly NavigationItem[];
-}) {
+export function OrganizationLayout({ children }: { children: ReactNode }) {
   const session = useOwnerSession();
   const pathname = usePathname();
   const [openPath, setOpenPath] = useState<string | null>(null);
@@ -67,7 +60,6 @@ export function OrganizationLayout({
           />
         )}
         <Sidebar
-          links={links}
           open={navigationOpen}
           onNavigate={() => {
             closeNavigation();
