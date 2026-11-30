@@ -1,6 +1,7 @@
 "use client";
 
 import {
+  Add01Icon,
   Alert02Icon,
   AlertCircleIcon,
   ArrowDown01Icon,
@@ -11,6 +12,7 @@ import {
   ChartBarLineIcon,
   CreditCardIcon,
   DashboardSquare01Icon,
+  FilterIcon,
   InformationCircleIcon,
   Invoice01Icon,
   Key01Icon,
@@ -21,6 +23,8 @@ import {
   Menu01Icon,
   Notification01Icon,
   PackageIcon,
+  PencilEdit01Icon,
+  Search01Icon,
   Settings01Icon,
   ShoppingBag01Icon,
   ShoppingCart01Icon,
@@ -42,6 +46,10 @@ import {
 import styles from "./icon.module.css";
 
 export type IconName =
+  | "add"
+  | "edit"
+  | "filter"
+  | "search"
   | "arrow-right"
   | "audit"
   | "branches"
@@ -77,6 +85,10 @@ export type IconName =
   | "warning";
 
 const icons: Record<IconName, IconSvgElement> = {
+  add: Add01Icon,
+  edit: PencilEdit01Icon,
+  filter: FilterIcon,
+  search: Search01Icon,
   "arrow-right": ArrowRight01Icon,
   audit: InformationCircleIcon,
   branches: Building02Icon,

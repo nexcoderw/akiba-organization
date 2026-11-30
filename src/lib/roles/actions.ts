@@ -18,19 +18,35 @@ function parse(form: FormData): RoleMutation | null {
   const action = form.get("action");
   const id = form.get("roleId");
   const permissionKeys = form.getAll("permissions");
-  if (action === "create") {
+  if (action === "create" || action === "update") {
     const name = form.get("name");
-    const key = form.get("key");
     const description = form.get("description");
     if (
       typeof name !== "string" ||
       !name.trim() ||
       name.length > 120 ||
+      typeof description !== "string" ||
+      description.length > 500
+    )
+      return null;
+    if (action === "update") {
+      const expectedVersion = version(form.get("version"));
+      if (!isRoleId(id) || expectedVersion === null) return null;
+      return {
+        action,
+        roleId: id,
+        body: {
+          expectedVersion,
+          name: name.trim(),
+          description: description.trim() || null,
+        },
+      };
+    }
+    const key = form.get("key");
+    if (
       typeof key !== "string" ||
       key.length > 56 ||
       !/^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$/u.test(key) ||
-      typeof description !== "string" ||
-      description.length > 500 ||
       !rolePermissionKeys(permissionKeys)
     )
       return null;
@@ -40,7 +56,7 @@ function parse(form: FormData): RoleMutation | null {
         name: name.trim(),
         key: `custom.${key}`,
         description: description.trim() || undefined,
-        permissionKeys,
+        ...(permissionKeys.length ? { permissionKeys } : {}),
       },
     };
   }
@@ -48,7 +64,7 @@ function parse(form: FormData): RoleMutation | null {
   if (!isRoleId(id) || expectedVersion === null) return null;
   if (action === "permissions" && rolePermissionKeys(permissionKeys))
     return { action, roleId: id, body: { expectedVersion, permissionKeys } };
-  if (action === "disable")
+  if (action === "disable" || action === "delete")
     return { action, roleId: id, body: { expectedVersion } };
   if (action === "assignments") {
     const membershipId = form.get("membershipId");
