@@ -213,7 +213,7 @@ export async function requestOwnerFlow(
     isRecord(data) &&
     data.code === "OWNER_ACCOUNT_NOT_FOUND"
   )
-    throw new Error("No organization owner account exists for that email.");
+    throw new Error("No organization account exists for that email.");
   if (response.status === 401 || response.status === 412) {
     if (step === "accept" || step === "verify")
       throw new Error(
