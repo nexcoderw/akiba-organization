@@ -6,6 +6,9 @@ export const navigationLinks = {
   available: [
     { label: "Dashboard", href: "/", icon: "dashboard" },
     { label: "Roles & permissions", href: "/roles", icon: "key" },
+    { label: "Reports", href: "/reports", icon: "reports" },
+    { label: "Branches", href: "/branches", icon: "branches" },
+    { label: "Audit logs", href: "/audit-logs", icon: "audit" },
   ],
   planned: [
     { label: "Products & services", icon: "products" },
@@ -18,10 +21,7 @@ export const navigationLinks = {
     { label: "Payments", icon: "payments" },
     { label: "Expenses", icon: "expenses" },
     { label: "Cash registers", icon: "cash" },
-    { label: "Reports", icon: "reports" },
-    { label: "Branches", icon: "branches" },
     { label: "Team", icon: "team" },
-    { label: "Audit logs", icon: "audit" },
     { label: "Security", icon: "lock" },
   ],
 } satisfies {

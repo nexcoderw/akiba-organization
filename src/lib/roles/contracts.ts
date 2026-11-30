@@ -44,6 +44,22 @@ export const permissionGroups = [
       ["organization.roles.system", "Manage protected system capabilities"],
     ],
   },
+  {
+    title: "Advanced reports",
+    permissions: [["organization.reports.read", "View access reports"]],
+  },
+  {
+    title: "Branches",
+    permissions: [
+      ["organization.branches.read", "View branches"],
+      ["organization.branches.create", "Create branches"],
+      ["organization.branches.archive", "Archive branches"],
+    ],
+  },
+  {
+    title: "Audit logs",
+    permissions: [["organization.audit.export", "View and export audit logs"]],
+  },
 ] as const;
 
 export type Role = {
