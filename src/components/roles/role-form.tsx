@@ -52,6 +52,27 @@ export function RoleForm({
   );
 }
 
+const identifierLimit = 56;
+
+function identifierFromName(name: string) {
+  const trimmed = name.trim();
+  if (!trimmed) return "";
+
+  const slug = trimmed
+    .normalize("NFKD")
+    .toLowerCase()
+    .replace(/\p{Mark}/gu, "")
+    .replace(/[^a-z0-9]+/gu, "-")
+    .replace(/^-|-$/gu, "");
+  const suffix =
+    slug ||
+    Array.from(trimmed, (character) =>
+      character.codePointAt(0)?.toString(36),
+    ).join("-");
+  const identifier = /^[a-z]/u.test(slug) ? slug : `role-${suffix}`;
+  return identifier.slice(0, identifierLimit).replace(/-$/u, "");
+}
+
 export function RoleEditorDialog({
   role,
   returnFocus,
@@ -65,6 +86,10 @@ export function RoleEditorDialog({
 }) {
   const id = useId();
   const [pending, setPending] = useState(false);
+  const [name, setName] = useState(role?.name ?? "");
+  const [customIdentifier, setCustomIdentifier] = useState<string | null>(null);
+  const identifier = customIdentifier ?? identifierFromName(name);
+
   return (
     <Dialog
       title={role ? "Edit role" : "Create role"}
@@ -72,19 +97,25 @@ export function RoleEditorDialog({
       onClose={onClose}
       dismissible={!pending}
       footer={
-        <>
-          <Button variant="secondary" onClick={onClose} disabled={pending}>
+        <div className={styles.actions}>
+          <Button
+            variant="secondary"
+            icon={<Icon name="close" />}
+            onClick={onClose}
+            disabled={pending}
+          >
             Cancel
           </Button>
           <Button
             type="submit"
             form={id}
+            icon={<Icon name={role ? "check" : "add"} />}
             pending={pending}
             loadingLabel={role ? "Saving role" : "Creating role"}
           >
             {role ? "Save changes" : "Create role"}
           </Button>
-        </>
+        </div>
       }
     >
       <RoleForm
@@ -103,7 +134,8 @@ export function RoleEditorDialog({
           name="name"
           label="Role name"
           placeholder="e.g. Team lead"
-          defaultValue={role?.name}
+          value={name}
+          onChange={(event) => setName(event.currentTarget.value)}
           maxLength={120}
           data-autofocus
           required
@@ -115,9 +147,11 @@ export function RoleEditorDialog({
             label="Role identifier"
             icon={<Icon name="key" />}
             placeholder="e.g. team-lead"
-            hint="Use lowercase letters, numbers, and single hyphens."
+            hint="Generated from the role name. You can edit it."
+            value={identifier}
+            onChange={(event) => setCustomIdentifier(event.currentTarget.value)}
             pattern="[a-z][a-z0-9]*(?:-[a-z0-9]+)*"
-            maxLength={56}
+            maxLength={identifierLimit}
             required
           />
         )}
