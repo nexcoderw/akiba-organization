@@ -3,14 +3,16 @@
 import { useLayoutEffect, useRef, type CSSProperties } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { navigationLinks } from "@/constant/navigation-links";
+import type { NavigationItem } from "@/constant/navigation-links";
 import { Icon } from "@/components/shared/icon";
 import styles from "./sidebar.module.css";
 
 export function Sidebar({
+  links,
   open,
   onNavigate,
 }: {
+  links: readonly NavigationItem[];
   open: boolean;
   onNavigate: () => void;
 }) {
@@ -52,7 +54,7 @@ export function Sidebar({
       cancelAnimationFrame(frame);
       observer.disconnect();
     };
-  }, [pathname]);
+  }, [links, pathname]);
 
   return (
     <aside
@@ -67,7 +69,7 @@ export function Sidebar({
           <div className={styles.track} ref={trackRef}>
             <span className={styles.indicator} aria-hidden="true" />
             <ul className={styles.links}>
-              {navigationLinks.available.map(({ href, icon, label }, index) => {
+              {links.map(({ href, icon, label }, index) => {
                 const active =
                   href === "/"
                     ? pathname === href
@@ -98,21 +100,6 @@ export function Sidebar({
             </ul>
           </div>
         </nav>
-        <div className={styles.planned}>
-          <p className={styles.heading}>Planned features</p>
-          <ul className={styles.links} aria-label="Planned features">
-            {navigationLinks.planned.map(({ icon, label }) => (
-              <li key={label}>
-                <span className={styles.link} data-planned>
-                  <span className={styles.icon} aria-hidden="true">
-                    <Icon name={icon} />
-                  </span>
-                  <span className={styles.label}>{label}</span>
-                </span>
-              </li>
-            ))}
-          </ul>
-        </div>
       </div>
     </aside>
   );
