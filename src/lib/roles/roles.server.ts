@@ -17,14 +17,14 @@ export type RoleQuery = {
 export type RoleMutation =
   | { action: "create"; body: object }
   | {
-      action: "permissions" | "disable" | "assignments";
+      action: "update" | "delete" | "permissions" | "disable" | "assignments";
       roleId: string;
       body: object;
     };
 
 async function request(
   path: string,
-  method: "GET" | "POST" | "PATCH",
+  method: "GET" | "POST" | "PATCH" | "DELETE",
   body?: object,
 ) {
   const config = getAuthConfig();
@@ -95,6 +95,13 @@ export function mutateRole(mutation: RoleMutation) {
   if (mutation.action === "create") return request("", "POST", mutation.body);
   if (!isRoleId(mutation.roleId))
     return Promise.resolve({ status: 400, body: null });
+  if (mutation.action === "update" || mutation.action === "delete") {
+    return request(
+      `/${mutation.roleId}`,
+      mutation.action === "update" ? "PATCH" : "DELETE",
+      mutation.body,
+    );
+  }
   return request(
     `/${mutation.roleId}/${mutation.action}`,
     mutation.action === "permissions" ? "PATCH" : "POST",
