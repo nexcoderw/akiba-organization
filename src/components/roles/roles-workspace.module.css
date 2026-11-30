@@ -1,0 +1,125 @@
+.workspace {
+  display: grid;
+  gap: 1.25rem;
+  max-inline-size: 72rem;
+  margin-inline: auto;
+}
+
+.workspace :where(h1, h2, h3, p) {
+  margin: 0;
+}
+
+.workspace p,
+.list span {
+  color: var(--ui-muted);
+}
+
+.workspace header p {
+  margin-block-start: 0.375rem;
+}
+
+.columns {
+  display: grid;
+  grid-template-columns: minmax(14rem, 0.75fr) minmax(0, 1.6fr);
+  align-items: start;
+  gap: 1rem;
+}
+
+.card,
+.notice {
+  display: grid;
+  gap: 1rem;
+  min-inline-size: 0;
+  padding: 1.125rem;
+  border: 1px solid var(--ui-border);
+  border-radius: var(--ui-radius);
+  background: var(--ui-surface);
+  overflow-wrap: anywhere;
+}
+
+.notice {
+  grid-template-columns: auto 1fr;
+  background: var(--ui-accent);
+}
+
+.notice svg {
+  margin-block-start: 0.25rem;
+  color: var(--ui-primary);
+}
+
+.list {
+  display: grid;
+  gap: 0.5rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.list a,
+.member {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  padding: 0.75rem;
+  border: 1px solid var(--ui-border);
+  border-radius: var(--ui-radius);
+}
+
+.list a[aria-current] {
+  border-color: var(--ui-primary);
+  background: var(--ui-accent);
+}
+
+.pagination {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+
+.permissions,
+.permissions fieldset {
+  display: grid;
+  gap: 0.5rem;
+  inline-size: 100%;
+  margin: 0;
+  padding: 0.625rem;
+  border: 1px solid var(--ui-border);
+  border-radius: var(--ui-radius);
+}
+
+.permissions label {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.permissions input {
+  accent-color: var(--ui-primary);
+}
+
+.card summary {
+  cursor: pointer;
+  color: var(--ui-primary);
+  font-weight: 600;
+}
+
+.card details[open] > summary,
+details.card[open] > summary,
+.disable p {
+  margin-block-end: 0.75rem;
+}
+
+.members {
+  display: grid;
+  gap: 0.75rem;
+  border-block-start: 1px solid var(--ui-border);
+  padding-block-start: 0.75rem;
+}
+
+@media (max-width: 64rem) {
+  .columns {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

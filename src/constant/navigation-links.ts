@@ -3,7 +3,10 @@ import type { IconName } from "@/components/shared/icon";
 type NavigationItem = { label: string; icon: IconName };
 
 export const navigationLinks = {
-  available: [{ label: "Dashboard", href: "/", icon: "dashboard" }],
+  available: [
+    { label: "Dashboard", href: "/", icon: "dashboard" },
+    { label: "Roles & permissions", href: "/roles", icon: "key" },
+  ],
   planned: [
     { label: "Products & services", icon: "products" },
     { label: "Inventory", icon: "inventory" },
@@ -18,7 +21,6 @@ export const navigationLinks = {
     { label: "Reports", icon: "reports" },
     { label: "Branches", icon: "branches" },
     { label: "Team", icon: "team" },
-    { label: "Roles & permissions", icon: "key" },
     { label: "Audit logs", icon: "audit" },
     { label: "Security", icon: "lock" },
   ],
