@@ -223,8 +223,10 @@ test("session response classification distinguishes denial, expiration and conne
   );
 });
 
-test("the role workspace is an approved same-origin login destination", () => {
-  assert.equal(safeDestination("/roles"), "/roles");
+test("plan feature workspaces are approved same-origin login destinations", () => {
+  for (const path of ["/roles", "/branches", "/reports", "/audit-logs"]) {
+    assert.equal(safeDestination(path), path);
+  }
 });
 
 for (const next of [
