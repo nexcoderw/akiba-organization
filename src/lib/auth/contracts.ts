@@ -256,9 +256,9 @@ export function parseVerification(value: unknown): Verification | null {
   return { status: value.status, expiresAt: value.expiresAt };
 }
 
-/** Only the existing account landing route is eligible; expand with verified route permissions. */
+/** Signed-in destinations still enforce the backend’s current permissions. */
 export function safeDestination(value: unknown): string {
-  return value === "/" ? value : "/";
+  return value === "/roles" ? value : "/";
 }
 
 export function loginErrors(
