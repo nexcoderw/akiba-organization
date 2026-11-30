@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useState, useTransition, type ReactNode } from "react";
+import { useOptimistic, useState, useTransition, type ReactNode } from "react";
 import { Button } from "@/components/shared/button";
 import { EmptyState } from "@/components/shared/empty-state";
 import { Icon } from "@/components/shared/icon";
@@ -88,7 +88,10 @@ export function RolesWorkspace({
   } | null>(null);
   const [detailsTrigger, setDetailsTrigger] =
     useState<HTMLButtonElement | null>(null);
-  const selectedRole = data.selectedRole;
+  const [visibleRole, setVisibleRole] = useOptimistic(data.selectedRole);
+  const confirmedRole =
+    data.selectedRole?.id === visibleRole?.id ? data.selectedRole : null;
+  const dialogRole = confirmedRole ?? visibleRole;
   const search = term.trim().toLocaleLowerCase("en");
   const visible = data.roles.filter(
     (role) =>
@@ -99,10 +102,21 @@ export function RolesWorkspace({
   const count = data.roles.length;
   const noun = count === 1 ? "role" : "roles";
 
+  function openDetails(role: Role, trigger: HTMLButtonElement) {
+    setDetailsTrigger(trigger);
+    navigate(() => {
+      setVisibleRole(role);
+      router.push(href({ rolesAfter: query.rolesAfter, roleId: role.id }), {
+        scroll: false,
+      });
+    });
+  }
+
   function closeDetails() {
-    navigate(() =>
-      router.replace(href({ rolesAfter: query.rolesAfter }), { scroll: false }),
-    );
+    navigate(() => {
+      setVisibleRole(null);
+      router.replace(href({ rolesAfter: query.rolesAfter }), { scroll: false });
+    });
   }
 
   return (
@@ -160,15 +174,7 @@ export function RolesWorkspace({
               <li key={role.id}>
                 <RoleCard
                   role={role}
-                  onOpen={(trigger) => {
-                    setDetailsTrigger(trigger);
-                    navigate(() =>
-                      router.push(
-                        href({ rolesAfter: query.rolesAfter, roleId: role.id }),
-                        { scroll: false },
-                      ),
-                    );
-                  }}
+                  onOpen={(trigger) => openDetails(role, trigger)}
                 />
               </li>
             ))}
@@ -222,11 +228,12 @@ export function RolesWorkspace({
           onClose={() => setEditor(null)}
           onSaved={() => setEditor(null)}
         />
-      ) : selectedRole ? (
+      ) : dialogRole ? (
         <RoleDetailsDialog
-          key={selectedRole.id}
-          role={selectedRole}
-          members={data.members}
+          key={dialogRole.id}
+          role={dialogRole}
+          loading={!confirmedRole}
+          members={confirmedRole ? data.members : []}
           firstMemberHref={
             query.membersAfter
               ? href({ ...query, membersAfter: undefined })
@@ -239,9 +246,10 @@ export function RolesWorkspace({
           }
           returnFocus={detailsTrigger}
           onClose={closeDetails}
-          onEdit={() =>
-            setEditor({ role: selectedRole, trigger: detailsTrigger })
-          }
+          onEdit={() => {
+            if (confirmedRole)
+              setEditor({ role: confirmedRole, trigger: detailsTrigger });
+          }}
           onDeleted={closeDetails}
         />
       ) : null}
