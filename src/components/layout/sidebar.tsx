@@ -3,16 +3,14 @@
 import { useLayoutEffect, useRef, type CSSProperties } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import type { NavigationItem } from "@/constant/navigation-links";
+import { navigationLinks } from "@/constant/navigation-links";
 import { Icon } from "@/components/shared/icon";
 import styles from "./sidebar.module.css";
 
 export function Sidebar({
-  links,
   open,
   onNavigate,
 }: {
-  links: readonly NavigationItem[];
   open: boolean;
   onNavigate: () => void;
 }) {
@@ -54,7 +52,7 @@ export function Sidebar({
       cancelAnimationFrame(frame);
       observer.disconnect();
     };
-  }, [links, pathname]);
+  }, [pathname]);
 
   return (
     <aside
@@ -69,7 +67,7 @@ export function Sidebar({
           <div className={styles.track} ref={trackRef}>
             <span className={styles.indicator} aria-hidden="true" />
             <ul className={styles.links}>
-              {links.map(({ href, icon, label }, index) => {
+              {navigationLinks.map(({ href, icon, label }, index) => {
                 const active =
                   href === "/"
                     ? pathname === href
