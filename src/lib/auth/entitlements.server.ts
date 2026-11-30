@@ -10,7 +10,10 @@ export const readOrganizationEntitlements = cache(
   async (): Promise<string[] | null> => {
     try {
       const config = getAuthConfig();
-      const incoming = ownerCookies((await cookies()).toString(), config.secure);
+      const incoming = ownerCookies(
+        (await cookies()).toString(),
+        config.secure,
+      );
       const response = await fetch(
         `${config.apiOrigin}/api/v1/owner/organizations/entitlements`,
         {
