@@ -1,4 +1,5 @@
 import { Suspense } from "react";
+import Link from "next/link";
 import { redirect } from "next/navigation";
 import { AuthNotice } from "@/components/auth/auth-notice";
 import { AuthScreen } from "@/components/auth/auth-screen";
@@ -23,9 +24,10 @@ async function PlanFeatures() {
           {features === null
             ? "We couldn’t check your plan features. Refresh to try again."
             : hasRoles
-              ? "Included in your plan. Role management is coming soon."
+              ? "Included in your plan."
               : "Your current subscription doesn’t include this feature."}
         </p>
+        {hasRoles && <Link href="/roles">Manage roles and permissions</Link>}
       </div>
     </div>
   );
