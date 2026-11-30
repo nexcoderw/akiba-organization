@@ -18,15 +18,22 @@ export function RoleForm({
   successMessage,
   onSaved,
   onPendingChange,
+  validate,
 }: {
   id?: string;
   children: ReactNode;
   successMessage: string;
   onSaved?: () => void;
   onPendingChange?: (pending: boolean) => void;
+  validate?: (data: FormData) => string | null;
 }) {
   const toast = useToast();
   async function submit(data: FormData) {
+    const validationError = validate?.(data);
+    if (validationError) {
+      toast.error(validationError);
+      return;
+    }
     onPendingChange?.(true);
     try {
       const error = await changeOrganizationRole(data);
