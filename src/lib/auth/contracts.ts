@@ -258,7 +258,15 @@ export function parseVerification(value: unknown): Verification | null {
 
 /** Signed-in destinations still enforce the backend’s current permissions. */
 export function safeDestination(value: unknown): string {
-  return value === "/roles" ? value : "/";
+  switch (value) {
+    case "/roles":
+    case "/branches":
+    case "/reports":
+    case "/audit-logs":
+      return value;
+    default:
+      return "/";
+  }
 }
 
 export function loginErrors(

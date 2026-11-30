@@ -1,5 +1,7 @@
 import { Suspense, type ReactNode } from "react";
 import { redirect } from "next/navigation";
+import { navigationForSubscription } from "@/constant/navigation-links";
+import { readOrganizationEntitlements } from "@/lib/auth/entitlements.server";
 import { getSession } from "@/lib/auth/session.server";
 import { AuthScreen } from "@/components/auth/auth-screen";
 import { AuthNotice } from "@/components/auth/auth-notice";
@@ -21,9 +23,11 @@ async function PlatformAccess({ children }: { children: ReactNode }) {
       </AuthScreen>
     );
   }
+  const featureKeys = await readOrganizationEntitlements();
+  const links = navigationForSubscription(featureKeys);
   return (
     <SessionProvider initialSession={result.session}>
-      <OrganizationLayout>{children}</OrganizationLayout>
+      <OrganizationLayout links={links}>{children}</OrganizationLayout>
     </SessionProvider>
   );
 }

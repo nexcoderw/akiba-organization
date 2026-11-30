@@ -1,30 +1,52 @@
 import type { IconName } from "@/components/shared/icon";
 
-type NavigationItem = { label: string; icon: IconName };
-
-export const navigationLinks = {
-  available: [
-    { label: "Dashboard", href: "/", icon: "dashboard" },
-    { label: "Roles & permissions", href: "/roles", icon: "key" },
-  ],
-  planned: [
-    { label: "Products & services", icon: "products" },
-    { label: "Inventory", icon: "inventory" },
-    { label: "Sales", icon: "sales" },
-    { label: "Purchasing", icon: "purchasing" },
-    { label: "Customers", icon: "user" },
-    { label: "Suppliers", icon: "suppliers" },
-    { label: "Invoices", icon: "invoice" },
-    { label: "Payments", icon: "payments" },
-    { label: "Expenses", icon: "expenses" },
-    { label: "Cash registers", icon: "cash" },
-    { label: "Reports", icon: "reports" },
-    { label: "Branches", icon: "branches" },
-    { label: "Team", icon: "team" },
-    { label: "Audit logs", icon: "audit" },
-    { label: "Security", icon: "lock" },
-  ],
-} satisfies {
-  available: readonly (NavigationItem & { href: string })[];
-  planned: readonly NavigationItem[];
+export type NavigationItem = {
+  label: string;
+  href: string;
+  icon: IconName;
 };
+
+const dashboard: NavigationItem = {
+  label: "Dashboard",
+  href: "/",
+  icon: "dashboard",
+};
+
+const featureLinks: readonly (NavigationItem & { featureKey: string })[] = [
+  {
+    label: "Roles & permissions",
+    href: "/roles",
+    icon: "key",
+    featureKey: "organization.roles_management",
+  },
+  {
+    label: "Reports",
+    href: "/reports",
+    icon: "reports",
+    featureKey: "organization.advanced_reports",
+  },
+  {
+    label: "Branches",
+    href: "/branches",
+    icon: "branches",
+    featureKey: "organization.branches",
+  },
+  {
+    label: "Audit logs",
+    href: "/audit-logs",
+    icon: "audit",
+    featureKey: "organization.audit_exports",
+  },
+];
+
+export function navigationForSubscription(
+  featureKeys: readonly string[] | null,
+): NavigationItem[] {
+  const included = new Set(featureKeys);
+  return [
+    dashboard,
+    ...featureLinks
+      .filter(({ featureKey }) => included.has(featureKey))
+      .map(({ href, icon, label }) => ({ href, icon, label })),
+  ];
+}

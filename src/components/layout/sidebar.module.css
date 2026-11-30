@@ -61,10 +61,6 @@
   text-transform: uppercase;
 }
 
-.planned {
-  margin-block-start: 1.25rem;
-}
-
 /* ---------- Track (hosts the sliding highlight) ---------- */
 .track {
   position: relative;
@@ -169,11 +165,6 @@
 
 .link[href]:active {
   transform: scale(0.98);
-}
-
-.link[data-planned],
-.link[data-planned] .icon {
-  color: rgb(255 255 255 / 65%);
 }
 
 /* ---------- Active ---------- */
@@ -304,11 +295,6 @@
 
   .link {
     color: LinkText;
-  }
-
-  .link[data-planned],
-  .link[data-planned] .icon {
-    color: GrayText;
   }
 
   .icon {
