@@ -1,3 +1,4 @@
+import { IconButton } from "@/components/shared/icon-button";
 import { Icon } from "@/components/shared/icon";
 import type { Role } from "@/lib/roles/contracts";
 import styles from "./role-card.module.css";
@@ -9,9 +10,13 @@ export function roleStatus(role: Role) {
 export function RoleCard({
   role,
   onOpen,
+  onEdit,
+  onDelete,
 }: {
   role: Role;
   onOpen: (trigger: HTMLButtonElement) => void;
+  onEdit: (trigger: HTMLButtonElement) => void;
+  onDelete: (trigger: HTMLButtonElement) => void;
 }) {
   const nameId = `role-${role.id}-name`;
   return (
@@ -37,9 +42,25 @@ export function RoleCard({
         </h2>
         <p>{role.description ?? "No description added."}</p>
       </div>
-      <span className={styles.cue} aria-hidden="true">
-        Details <Icon name="arrow-right" size={16} />
-      </span>
+      {role.editable && (
+        <div className={styles.actions}>
+          <IconButton
+            icon="edit"
+            label={`Edit ${role.name}`}
+            variant="outline"
+            aria-haspopup="dialog"
+            onClick={(event) => onEdit(event.currentTarget)}
+          />
+          <IconButton
+            icon="delete"
+            label={`Delete ${role.name}`}
+            variant="outline"
+            className={styles.delete}
+            aria-haspopup="dialog"
+            onClick={(event) => onDelete(event.currentTarget)}
+          />
+        </div>
+      )}
     </article>
   );
 }
