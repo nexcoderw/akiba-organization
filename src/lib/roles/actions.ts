@@ -3,6 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { headers } from "next/headers";
 import { getAuthConfig } from "../auth/backend.server";
+import { isRecord } from "../auth/contracts";
 import { browserOriginAllowed } from "../auth/policy";
 import { getSession } from "../auth/session.server";
 import { isRoleId, rolePermissionKeys } from "./contracts";
@@ -113,6 +114,11 @@ export async function changeOrganizationRole(
       revalidatePath("/roles");
       return null;
     }
+    const code = isRecord(result.body) ? result.body.code : undefined;
+    if (code === "ORGANIZATION_ROLE_WRITES_UNAVAILABLE")
+      return "Role changes are currently paused.";
+    if (mutation.action === "create" && code === "RESOURCE_CONFLICT")
+      return "The role could not be created. Check that its identifier is unique and try again.";
     if (result.status === 401) return "Sign in again to continue.";
     if (result.status === 403)
       return "Your role or plan does not allow this change.";
