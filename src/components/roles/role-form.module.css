@@ -1,13 +1,5 @@
 .form {
   display: grid;
-  gap: 0.875rem;
-  justify-items: start;
-}
-
-.form > :where(fieldset, div) {
+  gap: var(--space-4);
   min-inline-size: 0;
-}
-
-.error {
-  color: var(--ui-danger);
 }
