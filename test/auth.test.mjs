@@ -223,8 +223,14 @@ test("session response classification distinguishes denial, expiration and conne
   );
 });
 
-test("plan feature workspaces are approved same-origin login destinations", () => {
-  for (const path of ["/roles", "/branches", "/reports", "/audit-logs"]) {
+test("organization workspaces are approved same-origin login destinations", () => {
+  for (const path of [
+    "/team",
+    "/roles",
+    "/branches",
+    "/reports",
+    "/audit-logs",
+  ]) {
     assert.equal(safeDestination(path), path);
   }
 });
