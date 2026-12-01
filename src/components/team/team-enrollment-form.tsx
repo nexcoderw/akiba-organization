@@ -15,7 +15,8 @@ export function TeamEnrollmentForm() {
   const [pending, setPending] = useState(false);
   const [showPasswords, setShowPasswords] = useState(false);
   const heading = useRef<HTMLHeadingElement>(null);
-  const form = useRef<HTMLFormElement>(null);
+  const passwordInput = useRef<HTMLInputElement>(null);
+  const confirmationInput = useRef<HTMLInputElement>(null);
   const toast = useToast();
 
   return (
@@ -35,7 +36,6 @@ export function TeamEnrollmentForm() {
       </header>
       {!accepted && (
         <Form
-          ref={form}
           className={styles.form}
           onSubmitAction={async (data) => {
             setPending(true);
@@ -52,10 +52,9 @@ export function TeamEnrollmentForm() {
                 "We couldn’t confirm setup. If you already submitted the code, try signing in.",
               );
             } finally {
-              for (const name of ["password", "confirmPassword"]) {
-                const control = form.current?.elements.namedItem(name);
-                if (control instanceof HTMLInputElement) control.value = "";
-              }
+              if (passwordInput.current) passwordInput.current.value = "";
+              if (confirmationInput.current)
+                confirmationInput.current.value = "";
               setShowPasswords(false);
               setPending(false);
             }
@@ -75,6 +74,7 @@ export function TeamEnrollmentForm() {
             required
           />
           <Input
+            ref={passwordInput}
             id="team-password"
             name="password"
             label="Password"
@@ -89,6 +89,7 @@ export function TeamEnrollmentForm() {
             required
           />
           <Input
+            ref={confirmationInput}
             id="team-confirm-password"
             name="confirmPassword"
             label="Confirm password"
