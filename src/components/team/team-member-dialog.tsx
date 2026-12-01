@@ -16,43 +16,21 @@ export type TeamMemberDialogIntent = {
   member: TeamMember;
 };
 
-const accessDescriptions: Record<TeamMember["status"], string> = {
-  ACTIVE: "This membership is enabled.",
-  PENDING: "This membership is awaiting activation.",
-  SUSPENDED: "Sign-in is blocked until access is restored.",
-  REVOKED: "This membership no longer grants access.",
-};
-
 function MemberDetails({ member }: { member: TeamMember }) {
   return (
     <div className={styles.details}>
-      <div className={styles.hero}>
-        <span className={styles.heroMark}>
-          <Icon name={member.isOwner ? "key" : "user"} size={28} />
-        </span>
-        <div className={styles.heroIdentity}>
-          <h3>{member.displayName}</h3>
-          <p>{member.email}</p>
-        </div>
+      <div className={styles.identity}>
+        <h3>{member.displayName}</h3>
+        <p>{member.email}</p>
       </div>
       <dl className={styles.access}>
         <div>
           <dt>Membership</dt>
-          <dd className={styles.membership}>
-            <Icon name={member.isOwner ? "key" : "team"} size={18} />
-            {member.isOwner ? "Organization owner" : "Team member"}
-          </dd>
+          <dd>{member.isOwner ? "Organization owner" : "Team member"}</dd>
         </div>
         <div>
           <dt>Workspace access</dt>
-          <dd>
-            <span className={styles.badge} data-status={member.status}>
-              {memberLabels[member.status]}
-            </span>
-            <p className={styles.accessDescription}>
-              {accessDescriptions[member.status]}
-            </p>
-          </dd>
+          <dd>{memberLabels[member.status]}</dd>
         </div>
       </dl>
     </div>
@@ -92,21 +70,21 @@ export function TeamMemberDialog({
             ? "Remove team member"
             : "Edit member access"
       }
-      size={readOnly ? "large" : "medium"}
+      closeIcon={readOnly ? "close-circle" : undefined}
       returnFocus={returnFocus}
       onClose={onClose}
       dismissible={!pending}
       footer={
-        <div className={styles.footer}>
-          <Button
-            variant="secondary"
-            onClick={onClose}
-            disabled={pending}
-            data-autofocus={readOnly || remove ? true : undefined}
-          >
-            {readOnly ? "Close" : "Cancel"}
-          </Button>
-          {!readOnly && (
+        readOnly ? undefined : (
+          <div className={styles.footer}>
+            <Button
+              variant="secondary"
+              onClick={onClose}
+              disabled={pending}
+              data-autofocus={remove || undefined}
+            >
+              Cancel
+            </Button>
             <Button
               type="submit"
               form={id}
@@ -119,8 +97,8 @@ export function TeamMemberDialog({
             >
               {action}
             </Button>
-          )}
-        </div>
+          </div>
+        )
       }
     >
       {readOnly ? (
