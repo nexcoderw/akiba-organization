@@ -8,6 +8,7 @@ import {
   ArrowRight01Icon,
   Building02Icon,
   Cancel01Icon,
+  CancelCircleIcon,
   Cash01Icon,
   ChartBarLineIcon,
   CreditCardIcon,
@@ -58,6 +59,7 @@ export type IconName =
   | "check"
   | "chevron-down"
   | "close"
+  | "close-circle"
   | "dashboard"
   | "delete"
   | "email"
@@ -98,6 +100,7 @@ const icons: Record<IconName, IconSvgElement> = {
   check: Tick02Icon,
   "chevron-down": ArrowDown01Icon,
   close: Cancel01Icon,
+  "close-circle": CancelCircleIcon,
   dashboard: DashboardSquare01Icon,
   delete: Delete02Icon,
   email: Mail01Icon,
