@@ -92,7 +92,7 @@ export async function requestTeam(operation: TeamOperation) {
     body: body ? JSON.stringify(body) : undefined,
     cache: "no-store",
     redirect: "error",
-    signal: AbortSignal.timeout(method === "GET" ? 12_000 : 25_000),
+    signal: AbortSignal.timeout(method === "GET" ? 22_000 : 25_000),
   });
   if (response.headers.has("set-cookie")) {
     await response.body?.cancel();
