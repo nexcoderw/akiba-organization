@@ -48,6 +48,7 @@ export function Dialog({
   returnFocus,
   onClose,
   footer,
+  footerTone = "subtle",
   children,
 }: {
   readonly title: ReactNode;
@@ -61,6 +62,7 @@ export function Dialog({
   readonly returnFocus?: HTMLElement | null;
   readonly onClose: () => void;
   readonly footer?: ReactNode;
+  readonly footerTone?: "subtle" | "surface";
   readonly children?: ReactNode;
 }) {
   const id = useId();
@@ -156,7 +158,11 @@ export function Dialog({
           />
         </div>
         <div className={styles.body}>{children}</div>
-        {footer ? <div className={styles.footer}>{footer}</div> : null}
+        {footer ? (
+          <div className={styles.footer} data-tone={footerTone}>
+            {footer}
+          </div>
+        ) : null}
       </div>
     </dialog>
   );
