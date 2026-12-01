@@ -1,0 +1,88 @@
+.content {
+  display: grid;
+  gap: var(--space-4);
+}
+
+.profile {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-4);
+  border: 1px solid var(--brand-200);
+  border-radius: var(--ui-radius);
+  background: var(--brand-50);
+  overflow-wrap: anywhere;
+}
+
+.avatar {
+  display: grid;
+  flex: 0 0 2.75rem;
+  place-items: center;
+  block-size: 2.75rem;
+  border-radius: var(--ui-radius);
+  background: var(--ui-accent);
+  color: var(--ui-primary);
+}
+
+.profile h3,
+.profile p,
+.facts,
+.facts dd,
+.explanation {
+  margin: 0;
+}
+
+.profile p,
+.facts dt {
+  color: var(--ui-muted);
+  font-size: var(--text-small);
+}
+
+.facts {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 10rem), 1fr));
+  gap: var(--space-3);
+}
+
+.facts > div {
+  padding: var(--space-3);
+  border: 1px solid var(--ui-divider);
+  border-radius: var(--ui-radius);
+}
+
+.facts dd {
+  font-weight: var(--weight-semibold);
+}
+
+.explanation {
+  color: var(--ui-muted);
+}
+
+.explanation[data-danger="true"] {
+  padding: var(--space-3);
+  border-radius: var(--ui-radius);
+  background: var(--ui-danger-surface);
+  color: var(--ui-danger);
+}
+
+.roles {
+  display: inline-flex;
+  align-items: center;
+  justify-self: start;
+  min-block-size: 2.75rem;
+  gap: var(--space-2);
+  color: var(--ui-primary);
+  font-weight: var(--weight-semibold);
+}
+
+.roles svg {
+  inline-size: 1rem;
+  block-size: 1rem;
+}
+
+.footer {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: var(--space-3);
+}
