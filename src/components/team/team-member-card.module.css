@@ -63,14 +63,23 @@
   background: currentColor;
 }
 
-.status[data-status="ACTIVE"] {
+.status:is([data-status="active"], [data-status="accepted"]) {
   background: var(--ui-success-surface);
   color: var(--ui-success);
 }
 
-.status:is([data-status="SUSPENDED"], [data-status="PENDING"]) {
+.status:is(
+  [data-status="suspended"],
+  [data-status="pending"],
+  [data-status="delivery_unconfirmed"]
+) {
   background: var(--ui-warning-surface);
   color: var(--ui-warning);
+}
+
+.status:is([data-status="queued"], [data-status="sent"]) {
+  background: var(--ui-accent);
+  color: var(--ui-primary);
 }
 
 .identity {
@@ -96,6 +105,21 @@
 
 .labels {
   margin-block-start: var(--space-1);
+}
+
+.timeline {
+  margin: var(--space-2) 0 0;
+  font-size: var(--text-small);
+}
+
+.timeline dt {
+  color: var(--ui-muted);
+}
+
+.timeline dd {
+  margin: 0;
+  font-weight: var(--weight-medium);
+  font-variant-numeric: tabular-nums;
 }
 
 .footer {
