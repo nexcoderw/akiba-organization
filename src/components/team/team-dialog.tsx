@@ -11,34 +11,11 @@ import { Input } from "@/components/shared/input";
 import { Select, type SelectOption } from "@/components/shared/select";
 import { useToast } from "@/components/shared/toast";
 import { changeTeam, loadTeamRoleOptions } from "@/lib/team/actions";
-import type {
-  MembershipChange,
-  TeamInvitation,
-  TeamMember,
-} from "@/lib/team/contracts";
+import type { TeamInvitation } from "@/lib/team/contracts";
 import styles from "./team-dialog.module.css";
 
 export type TeamDialogIntent =
-  | { kind: "invite" }
-  | { kind: "status"; member: TeamMember }
-  | { kind: "revoke"; invitation: TeamInvitation };
-
-const statusOptions = {
-  ACTIVE: {
-    label: "Restore access",
-    detail: "The teammate will be able to sign in again.",
-  },
-  SUSPENDED: {
-    label: "Suspend access",
-    detail:
-      "This ends current sessions and blocks sign-in until access is restored.",
-  },
-  REVOKED: {
-    label: "Revoke access",
-    detail:
-      "This ends current sessions and permanently removes the membership’s access.",
-  },
-} as const;
+  { kind: "invite" } | { kind: "revoke"; invitation: TeamInvitation };
 
 export function TeamDialog({
   intent,
@@ -53,7 +30,6 @@ export function TeamDialog({
   const router = useRouter();
   const toast = useToast();
   const [pending, setPending] = useState(false);
-  const [status, setStatus] = useState<MembershipChange>();
   const [roles, setRoles] = useState<SelectOption[]>([]);
   const [next, setNext] = useState<string | null>(null);
   const [roleState, setRoleState] = useState("loading");
@@ -115,19 +91,7 @@ export function TeamDialog({
     }
   }
 
-  const title = invite
-    ? "Invite a teammate"
-    : intent.kind === "status"
-      ? "Manage access"
-      : "Revoke invitation";
-  const danger = intent.kind === "revoke" || status === "REVOKED";
-  const submitLabel = invite
-    ? "Send invitation"
-    : intent.kind === "revoke"
-      ? "Revoke invitation"
-      : status
-        ? statusOptions[status].label
-        : "Update access";
+  const title = invite ? "Invite a teammate" : "Revoke invitation";
 
   return (
     <Dialog
@@ -148,15 +112,12 @@ export function TeamDialog({
           <Button
             type="submit"
             form={id}
-            variant={danger ? "danger" : "primary"}
-            icon={<Icon name={invite ? "email" : danger ? "lock" : "check"} />}
+            variant={invite ? "primary" : "danger"}
+            icon={<Icon name={invite ? "email" : "lock"} />}
             pending={pending}
-            disabled={
-              (invite && (roleState !== "ready" || roles.length === 0)) ||
-              (intent.kind === "status" && !status)
-            }
+            disabled={invite && (roleState !== "ready" || roles.length === 0)}
           >
-            {submitLabel}
+            {invite ? "Send invitation" : "Revoke invitation"}
           </Button>
         </div>
       }
@@ -276,43 +237,6 @@ export function TeamDialog({
               >
                 Load more roles
               </Button>
-            )}
-          </>
-        ) : intent.kind === "status" ? (
-          <>
-            <input type="hidden" name="id" value={intent.member.id} />
-            <input type="hidden" name="version" value={intent.member.version} />
-            <div className={styles.subject}>
-              <strong>{intent.member.displayName}</strong>
-              <span>{intent.member.email}</span>
-            </div>
-            <Select
-              id={`${id}-status`}
-              name="status"
-              label="Access change"
-              options={[
-                intent.member.status === "ACTIVE"
-                  ? { value: "SUSPENDED", label: statusOptions.SUSPENDED.label }
-                  : { value: "ACTIVE", label: statusOptions.ACTIVE.label },
-                { value: "REVOKED", label: statusOptions.REVOKED.label },
-              ]}
-              value={status ?? ""}
-              onValueChange={(value) =>
-                setStatus(
-                  value === "ACTIVE" ||
-                    value === "SUSPENDED" ||
-                    value === "REVOKED"
-                    ? value
-                    : undefined,
-                )
-              }
-              disabled={pending}
-              required
-            />
-            {status && (
-              <p className={styles.hint} role="status">
-                {statusOptions[status].detail}
-              </p>
             )}
           </>
         ) : (
