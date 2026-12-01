@@ -15,7 +15,12 @@ import type {
   TeamRead,
 } from "@/lib/team/contracts";
 import { TeamDialog, type TeamDialogIntent } from "./team-dialog";
-import { memberLabels, TeamMemberCard } from "./team-member-card";
+import {
+  invitationLabels,
+  memberLabels,
+  TeamInvitationCard,
+  TeamMemberCard,
+} from "./team-member-card";
 import {
   TeamMemberDialog,
   type TeamMemberDialogIntent,
@@ -23,15 +28,6 @@ import {
 import styles from "./team-workspace.module.css";
 
 type Tab = "members" | "invitations";
-
-const invitationLabels = {
-  queued: "Queued",
-  sent: "Sent",
-  delivery_unconfirmed: "Delivery unconfirmed",
-  accepted: "Accepted",
-  revoked: "Revoked",
-  expired: "Expired",
-} as const;
 
 const memberFilters = Object.entries(memberLabels).map(([value, label]) => ({
   value,
@@ -42,38 +38,11 @@ const invitationFilters = Object.entries(invitationLabels).map(
   ([value, label]) => ({ value, label }),
 );
 
-const dateFormat = new Intl.DateTimeFormat("en-GB", {
-  dateStyle: "medium",
-  timeStyle: "short",
-  timeZone: "Africa/Kigali",
-});
-
 function teamHref(tab: Tab, after?: string) {
   const params = new URLSearchParams();
   if (tab === "invitations") params.set("tab", tab);
   if (after) params.set("after", after);
   return params.size ? `/team?${params}` : "/team";
-}
-
-function Identity({ name, email }: { name: string; email: string }) {
-  const initials = name
-    .trim()
-    .split(/\s+/u)
-    .slice(0, 2)
-    .map((part) => Array.from(part)[0])
-    .join("")
-    .toUpperCase();
-  return (
-    <div className={styles.identity}>
-      <span className={styles.avatar} aria-hidden="true">
-        {initials}
-      </span>
-      <div>
-        <strong>{name}</strong>
-        <span className={styles.email}>{email}</span>
-      </div>
-    </div>
-  );
 }
 
 export function TeamWorkspace({
@@ -133,11 +102,23 @@ export function TeamWorkspace({
     setDialog({ intent, trigger });
   }
 
+  function closeDialog() {
+    const trigger = dialog?.trigger;
+    setDialog(null);
+    requestAnimationFrame(() => {
+      if (trigger && !trigger.isConnected) summary.current?.focus();
+    });
+  }
+
   return (
     <div className={styles.workspace}>
       <PageHeader
-        title="Team"
-        description="Manage who can access your organization’s workspace."
+        title={label}
+        description={
+          tab === "members"
+            ? "View and manage access for members of your organization."
+            : "Send invitations and track who has joined your organization."
+        }
         actions={
           canInvite ? (
             <Button
@@ -171,34 +152,32 @@ export function TeamWorkspace({
         </nav>
       )}
       {read?.kind === "ready" ? (
-        <section className={styles.panel} data-view={tab} aria-label={label}>
-          <div className={styles.toolbar}>
-            <PageToolbar
-              summary={
-                <p ref={summary} role="status" tabIndex={-1}>
-                  {count} {noun}{" "}
-                  {filtering ? "matching on this page" : "on this page"}
-                </p>
-              }
-              tools={
-                <>
-                  <ListSearch
-                    label={`Search ${label.toLowerCase()}`}
-                    placeholder="Search by name or email…"
-                    term={term}
-                    onTermChange={(value) => setSearch({ tab, term: value })}
-                  />
-                  <StatusFilter
-                    options={
-                      tab === "members" ? memberFilters : invitationFilters
-                    }
-                    status={status}
-                    onChange={(value) => setFilter({ tab, value })}
-                  />
-                </>
-              }
-            />
-          </div>
+        <section className={styles.registry} aria-label={label}>
+          <PageToolbar
+            summary={
+              <p ref={summary} role="status" tabIndex={-1}>
+                {count} {noun}{" "}
+                {filtering ? "matching on this page" : "on this page"}
+              </p>
+            }
+            tools={
+              <>
+                <ListSearch
+                  label={`Search ${label.toLowerCase()}`}
+                  placeholder="Search by name or email…"
+                  term={term}
+                  onTermChange={(value) => setSearch({ tab, term: value })}
+                />
+                <StatusFilter
+                  options={
+                    tab === "members" ? memberFilters : invitationFilters
+                  }
+                  status={status}
+                  onChange={(value) => setFilter({ tab, value })}
+                />
+              </>
+            }
+          />
           {count === 0 ? (
             <EmptyState
               icon={tab === "members" ? "team" : "email"}
@@ -230,7 +209,7 @@ export function TeamWorkspace({
               )}
             </EmptyState>
           ) : tab === "members" ? (
-            <ul className={styles.memberGrid} role="list">
+            <ul className={styles.grid} role="list">
               {visibleMembers.map((member) => {
                 const isCurrentMember =
                   member.email.toLowerCase() === signedInEmail.toLowerCase();
@@ -265,91 +244,18 @@ export function TeamWorkspace({
               })}
             </ul>
           ) : (
-            <div
-              className={styles.tableScroll}
-              tabIndex={0}
-              role="region"
-              aria-label={label}
-            >
-              <table className={styles.table}>
-                <thead>
-                  <tr>
-                    <th scope="col">Invitee</th>
-                    <th scope="col">Status</th>
-                    <th scope="col">Timeline (Kigali)</th>
-                    <th scope="col">
-                      <span className={styles.srOnly}>Actions</span>
-                    </th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {visibleInvitations.map((invitation) => (
-                    <tr key={invitation.id}>
-                      <th scope="row">
-                        <Identity
-                          name={invitation.displayName}
-                          email={invitation.email}
-                        />
-                      </th>
-                      <td>
-                        <span
-                          className={styles.status}
-                          data-status={invitation.status}
-                        >
-                          {invitationLabels[invitation.status]}
-                        </span>
-                      </td>
-                      <td className={styles.timeline}>
-                        {invitation.acceptedAt ? (
-                          <>
-                            Accepted{" "}
-                            <time dateTime={invitation.acceptedAt}>
-                              {dateFormat.format(
-                                new Date(invitation.acceptedAt),
-                              )}
-                            </time>
-                          </>
-                        ) : (
-                          invitation.status !== "revoked" && (
-                            <>
-                              {" "}
-                              {invitation.status === "expired"
-                                ? "Expired"
-                                : "Expires"}{" "}
-                              <time dateTime={invitation.expiresAt}>
-                                {dateFormat.format(
-                                  new Date(invitation.expiresAt),
-                                )}
-                              </time>
-                            </>
-                          )
-                        )}
-                      </td>
-                      <td className={styles.actions}>
-                        {(invitation.status === "queued" ||
-                          invitation.status === "sent" ||
-                          invitation.status === "delivery_unconfirmed") && (
-                          <Button
-                            variant="secondary"
-                            size="sm"
-                            aria-haspopup="dialog"
-                            aria-label={`Revoke invitation for ${invitation.displayName}`}
-                            onClick={(event) =>
-                              open(
-                                { kind: "revoke", invitation },
-                                event.currentTarget,
-                              )
-                            }
-                          >
-                            Revoke
-                          </Button>
-                        )}
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
+            <ul className={styles.grid} role="list">
+              {visibleInvitations.map((invitation) => (
+                <li key={invitation.id}>
+                  <TeamInvitationCard
+                    invitation={invitation}
+                    onRevoke={(trigger) =>
+                      open({ kind: "revoke", invitation }, trigger)
+                    }
+                  />
+                </li>
+              ))}
+            </ul>
           )}
           {(after || next) && (
             <nav className={styles.pagination} aria-label={`${label} pages`}>
@@ -392,19 +298,13 @@ export function TeamWorkspace({
           <TeamDialog
             intent={dialog.intent}
             returnFocus={dialog.trigger}
-            onClose={() => setDialog(null)}
+            onClose={closeDialog}
           />
         ) : (
           <TeamMemberDialog
             intent={dialog.intent}
             returnFocus={dialog.trigger}
-            onClose={() => {
-              const trigger = dialog.trigger;
-              setDialog(null);
-              requestAnimationFrame(() => {
-                if (!trigger.isConnected) summary.current?.focus();
-              });
-            }}
+            onClose={closeDialog}
           />
         ))}
     </div>
