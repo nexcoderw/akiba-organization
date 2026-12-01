@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useState, type ReactNode } from "react";
+import { useRef, useState } from "react";
 import { Button } from "@/components/shared/button";
 import { EmptyState } from "@/components/shared/empty-state";
 import { Icon } from "@/components/shared/icon";
@@ -15,16 +15,14 @@ import type {
   TeamRead,
 } from "@/lib/team/contracts";
 import { TeamDialog, type TeamDialogIntent } from "./team-dialog";
+import { memberLabels, TeamMemberCard } from "./team-member-card";
+import {
+  TeamMemberDialog,
+  type TeamMemberDialogIntent,
+} from "./team-member-dialog";
 import styles from "./team-workspace.module.css";
 
 type Tab = "members" | "invitations";
-
-const memberLabels = {
-  ACTIVE: "Active",
-  PENDING: "Pending",
-  SUSPENDED: "Suspended",
-  REVOKED: "Revoked",
-} as const;
 
 const invitationLabels = {
   queued: "Queued",
@@ -57,15 +55,7 @@ function teamHref(tab: Tab, after?: string) {
   return params.size ? `/team?${params}` : "/team";
 }
 
-function Identity({
-  name,
-  email,
-  children,
-}: {
-  name: string;
-  email: string;
-  children?: ReactNode;
-}) {
+function Identity({ name, email }: { name: string; email: string }) {
   const initials = name
     .trim()
     .split(/\s+/u)
@@ -80,7 +70,6 @@ function Identity({
       </span>
       <div>
         <strong>{name}</strong>
-        {children}
         <span className={styles.email}>{email}</span>
       </div>
     </div>
@@ -103,10 +92,11 @@ export function TeamWorkspace({
   signedInEmail: string;
 }) {
   const router = useRouter();
+  const summary = useRef<HTMLParagraphElement>(null);
   const [search, setSearch] = useState({ tab, term: "" });
   const [filter, setFilter] = useState<{ tab: Tab; value?: string }>({ tab });
   const [dialog, setDialog] = useState<{
-    intent: TeamDialogIntent;
+    intent: TeamDialogIntent | TeamMemberDialogIntent;
     trigger: HTMLElement;
   } | null>(null);
   const canInvite = invitationAccess === "ready";
@@ -136,7 +126,10 @@ export function TeamWorkspace({
   const label = tab === "members" ? "Team members" : "Team invitations";
   const next = read?.kind === "ready" ? read.page.next : null;
 
-  function open(intent: TeamDialogIntent, trigger: HTMLElement) {
+  function open(
+    intent: TeamDialogIntent | TeamMemberDialogIntent,
+    trigger: HTMLElement,
+  ) {
     setDialog({ intent, trigger });
   }
 
@@ -152,7 +145,7 @@ export function TeamWorkspace({
               aria-haspopup="dialog"
               onClick={(event) => open({ kind: "invite" }, event.currentTarget)}
             >
-              Invite teammate
+              {tab === "members" ? "Add member" : "Invite teammate"}
             </Button>
           ) : undefined
         }
@@ -178,11 +171,11 @@ export function TeamWorkspace({
         </nav>
       )}
       {read?.kind === "ready" ? (
-        <section className={styles.panel} aria-label={label}>
+        <section className={styles.panel} data-view={tab} aria-label={label}>
           <div className={styles.toolbar}>
             <PageToolbar
               summary={
-                <p role="status">
+                <p ref={summary} role="status" tabIndex={-1}>
                   {count} {noun}{" "}
                   {filtering ? "matching on this page" : "on this page"}
                 </p>
@@ -236,6 +229,41 @@ export function TeamWorkspace({
                 </Button>
               )}
             </EmptyState>
+          ) : tab === "members" ? (
+            <ul className={styles.memberGrid} role="list">
+              {visibleMembers.map((member) => {
+                const isCurrentMember =
+                  member.email.toLowerCase() === signedInEmail.toLowerCase();
+                const canManage =
+                  canInvite &&
+                  !member.isOwner &&
+                  !isCurrentMember &&
+                  (member.status === "ACTIVE" || member.status === "SUSPENDED");
+                return (
+                  <li key={member.id}>
+                    <TeamMemberCard
+                      member={member}
+                      isCurrentMember={isCurrentMember}
+                      onDetails={(trigger) =>
+                        open({ kind: "member-details", member }, trigger)
+                      }
+                      onEdit={
+                        canManage
+                          ? (trigger) =>
+                              open({ kind: "member-edit", member }, trigger)
+                          : undefined
+                      }
+                      onRemove={
+                        canManage
+                          ? (trigger) =>
+                              open({ kind: "member-remove", member }, trigger)
+                          : undefined
+                      }
+                    />
+                  </li>
+                );
+              })}
+            </ul>
           ) : (
             <div
               className={styles.tableScroll}
@@ -246,67 +274,15 @@ export function TeamWorkspace({
               <table className={styles.table}>
                 <thead>
                   <tr>
-                    <th scope="col">
-                      {tab === "members" ? "Teammate" : "Invitee"}
-                    </th>
+                    <th scope="col">Invitee</th>
                     <th scope="col">Status</th>
-                    {tab === "invitations" && (
-                      <th scope="col">Timeline (Kigali)</th>
-                    )}
-                    {canInvite && (
-                      <th scope="col">
-                        <span className={styles.srOnly}>Actions</span>
-                      </th>
-                    )}
+                    <th scope="col">Timeline (Kigali)</th>
+                    <th scope="col">
+                      <span className={styles.srOnly}>Actions</span>
+                    </th>
                   </tr>
                 </thead>
                 <tbody>
-                  {visibleMembers.map((member) => (
-                    <tr key={member.id}>
-                      <th scope="row">
-                        <Identity
-                          name={member.displayName}
-                          email={member.email}
-                        >
-                          {member.isOwner && (
-                            <span className={styles.role}>Owner</span>
-                          )}
-                        </Identity>
-                      </th>
-                      <td>
-                        <span
-                          className={styles.status}
-                          data-status={member.status.toLowerCase()}
-                        >
-                          {memberLabels[member.status]}
-                        </span>
-                      </td>
-                      {canInvite && (
-                        <td className={styles.actions}>
-                          {!member.isOwner &&
-                            member.email.toLowerCase() !==
-                              signedInEmail.toLowerCase() &&
-                            (member.status === "ACTIVE" ||
-                              member.status === "SUSPENDED") && (
-                              <Button
-                                variant="secondary"
-                                size="sm"
-                                aria-haspopup="dialog"
-                                aria-label={`Manage access for ${member.displayName}`}
-                                onClick={(event) =>
-                                  open(
-                                    { kind: "status", member },
-                                    event.currentTarget,
-                                  )
-                                }
-                              >
-                                Manage access
-                              </Button>
-                            )}
-                        </td>
-                      )}
-                    </tr>
-                  ))}
                   {visibleInvitations.map((invitation) => (
                     <tr key={invitation.id}>
                       <th scope="row">
@@ -411,13 +387,26 @@ export function TeamWorkspace({
           )}
         </EmptyState>
       )}
-      {dialog && (
-        <TeamDialog
-          intent={dialog.intent}
-          returnFocus={dialog.trigger}
-          onClose={() => setDialog(null)}
-        />
-      )}
+      {dialog &&
+        (dialog.intent.kind === "invite" || dialog.intent.kind === "revoke" ? (
+          <TeamDialog
+            intent={dialog.intent}
+            returnFocus={dialog.trigger}
+            onClose={() => setDialog(null)}
+          />
+        ) : (
+          <TeamMemberDialog
+            intent={dialog.intent}
+            returnFocus={dialog.trigger}
+            onClose={() => {
+              const trigger = dialog.trigger;
+              setDialog(null);
+              requestAnimationFrame(() => {
+                if (!trigger.isConnected) summary.current?.focus();
+              });
+            }}
+          />
+        ))}
     </div>
   );
 }
