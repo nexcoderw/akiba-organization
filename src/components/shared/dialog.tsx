@@ -2,6 +2,7 @@
 
 import { useEffect, useId, useRef, useState, type ReactNode } from "react";
 
+import type { IconName } from "./icon";
 import { IconButton } from "./icon-button";
 import styles from "./dialog.module.css";
 
@@ -42,6 +43,7 @@ export function Dialog({
   description,
   size = "medium",
   placement = "center",
+  closeIcon = "close",
   dismissible = true,
   returnFocus,
   onClose,
@@ -52,6 +54,7 @@ export function Dialog({
   readonly description?: ReactNode;
   readonly placement?: "center" | "right";
   readonly size?: "small" | "medium" | "large";
+  readonly closeIcon?: IconName;
   /** False while a request is pending, so Escape, backdrop and close cannot abandon it. */
   readonly dismissible?: boolean;
   /** Explicit trigger: Safari does not focus buttons on click, so activeElement is unreliable. */
@@ -146,7 +149,7 @@ export function Dialog({
             ) : null}
           </div>
           <IconButton
-            icon="close"
+            icon={closeIcon}
             label="Close"
             onClick={onClose}
             disabled={!dismissible}
