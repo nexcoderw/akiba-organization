@@ -18,7 +18,7 @@ export type TeamMemberDialogIntent = {
 
 function MemberDetails({ member }: { member: TeamMember }) {
   return (
-    <div className={styles.details}>
+    <>
       <div className={styles.identity}>
         <h3>{member.displayName}</h3>
         <p>{member.email}</p>
@@ -33,7 +33,7 @@ function MemberDetails({ member }: { member: TeamMember }) {
           <dd>{memberLabels[member.status]}</dd>
         </div>
       </dl>
-    </div>
+    </>
   );
 }
 
@@ -70,15 +70,17 @@ export function TeamMemberDialog({
             ? "Remove team member"
             : "Edit member access"
       }
-      closeIcon={readOnly ? "close-circle" : undefined}
+      closeIcon="close-circle"
       returnFocus={returnFocus}
       onClose={onClose}
       dismissible={!pending}
+      footerTone="surface"
       footer={
         readOnly ? undefined : (
           <div className={styles.footer}>
             <Button
-              variant="secondary"
+              variant="ghost"
+              size="sm"
               onClick={onClose}
               disabled={pending}
               data-autofocus={remove || undefined}
@@ -88,7 +90,9 @@ export function TeamMemberDialog({
             <Button
               type="submit"
               form={id}
-              variant={remove ? "danger" : "primary"}
+              variant="secondary"
+              size="sm"
+              className={remove ? styles.removeAction : undefined}
               icon={
                 <Icon name={remove ? "delete" : restore ? "check" : "lock"} />
               }
@@ -101,29 +105,9 @@ export function TeamMemberDialog({
         )
       }
     >
-      {readOnly ? (
+      <div className={styles.details}>
         <MemberDetails member={member} />
-      ) : (
-        <div className={styles.content}>
-          <div className={styles.profile}>
-            <span className={styles.avatar}>
-              <Icon name={member.isOwner ? "key" : "user"} />
-            </span>
-            <div>
-              <h3>{member.displayName}</h3>
-              <p>{member.email}</p>
-            </div>
-          </div>
-          <dl className={styles.facts}>
-            <div>
-              <dt>Membership</dt>
-              <dd>{member.isOwner ? "Owner" : "Team member"}</dd>
-            </div>
-            <div>
-              <dt>Access status</dt>
-              <dd>{memberLabels[member.status]}</dd>
-            </div>
-          </dl>
+        {!readOnly && (
           <Form
             id={id}
             onSubmitAction={async (data) => {
@@ -166,13 +150,13 @@ export function TeamMemberDialog({
                   : "Suspending access ends current sessions and blocks sign-in until access is restored."}
             </p>
           </Form>
-          {kind === "member-edit" && !pending && (
-            <Link className={styles.roles} href="/roles" prefetch={false}>
-              Manage role assignments <Icon name="arrow-right" />
-            </Link>
-          )}
-        </div>
-      )}
+        )}
+        {kind === "member-edit" && !pending && (
+          <Link className={styles.roles} href="/roles" prefetch={false}>
+            Manage role assignments <Icon name="arrow-right" />
+          </Link>
+        )}
+      </div>
     </Dialog>
   );
 }
