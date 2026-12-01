@@ -16,6 +16,49 @@ export type TeamMemberDialogIntent = {
   member: TeamMember;
 };
 
+const accessDescriptions: Record<TeamMember["status"], string> = {
+  ACTIVE: "This membership is enabled.",
+  PENDING: "This membership is awaiting activation.",
+  SUSPENDED: "Sign-in is blocked until access is restored.",
+  REVOKED: "This membership no longer grants access.",
+};
+
+function MemberDetails({ member }: { member: TeamMember }) {
+  return (
+    <div className={styles.details}>
+      <div className={styles.hero}>
+        <span className={styles.heroMark}>
+          <Icon name={member.isOwner ? "key" : "user"} size={28} />
+        </span>
+        <div className={styles.heroIdentity}>
+          <h3>{member.displayName}</h3>
+          <p>{member.email}</p>
+        </div>
+      </div>
+      <dl className={styles.access}>
+        <div>
+          <dt>Membership</dt>
+          <dd className={styles.membership}>
+            <Icon name={member.isOwner ? "key" : "team"} size={18} />
+            {member.isOwner ? "Organization owner" : "Team member"}
+          </dd>
+        </div>
+        <div>
+          <dt>Workspace access</dt>
+          <dd>
+            <span className={styles.badge} data-status={member.status}>
+              {memberLabels[member.status]}
+            </span>
+            <p className={styles.accessDescription}>
+              {accessDescriptions[member.status]}
+            </p>
+          </dd>
+        </div>
+      </dl>
+    </div>
+  );
+}
+
 export function TeamMemberDialog({
   intent,
   returnFocus,
@@ -49,6 +92,7 @@ export function TeamMemberDialog({
             ? "Remove team member"
             : "Edit member access"
       }
+      size={readOnly ? "large" : "medium"}
       returnFocus={returnFocus}
       onClose={onClose}
       dismissible={!pending}
@@ -79,27 +123,29 @@ export function TeamMemberDialog({
         </div>
       }
     >
-      <div className={styles.content}>
-        <div className={styles.profile}>
-          <span className={styles.avatar}>
-            <Icon name={member.isOwner ? "key" : "user"} />
-          </span>
-          <div>
-            <h3>{member.displayName}</h3>
-            <p>{member.email}</p>
+      {readOnly ? (
+        <MemberDetails member={member} />
+      ) : (
+        <div className={styles.content}>
+          <div className={styles.profile}>
+            <span className={styles.avatar}>
+              <Icon name={member.isOwner ? "key" : "user"} />
+            </span>
+            <div>
+              <h3>{member.displayName}</h3>
+              <p>{member.email}</p>
+            </div>
           </div>
-        </div>
-        <dl className={styles.facts}>
-          <div>
-            <dt>Membership</dt>
-            <dd>{member.isOwner ? "Owner" : "Team member"}</dd>
-          </div>
-          <div>
-            <dt>Access status</dt>
-            <dd>{memberLabels[member.status]}</dd>
-          </div>
-        </dl>
-        {!readOnly && (
+          <dl className={styles.facts}>
+            <div>
+              <dt>Membership</dt>
+              <dd>{member.isOwner ? "Owner" : "Team member"}</dd>
+            </div>
+            <div>
+              <dt>Access status</dt>
+              <dd>{memberLabels[member.status]}</dd>
+            </div>
+          </dl>
           <Form
             id={id}
             onSubmitAction={async (data) => {
@@ -142,13 +188,13 @@ export function TeamMemberDialog({
                   : "Suspending access ends current sessions and blocks sign-in until access is restored."}
             </p>
           </Form>
-        )}
-        {kind === "member-edit" && !pending && (
-          <Link className={styles.roles} href="/roles" prefetch={false}>
-            Manage role assignments <Icon name="arrow-right" />
-          </Link>
-        )}
-      </div>
+          {kind === "member-edit" && !pending && (
+            <Link className={styles.roles} href="/roles" prefetch={false}>
+              Manage role assignments <Icon name="arrow-right" />
+            </Link>
+          )}
+        </div>
+      )}
     </Dialog>
   );
 }
