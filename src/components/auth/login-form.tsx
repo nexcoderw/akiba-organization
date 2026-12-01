@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import Link from "next/link";
 import { Button } from "@/components/shared/button";
 import { Form } from "@/components/shared/form";
 import { Icon } from "@/components/shared/icon";
@@ -49,7 +50,13 @@ function PasswordInput({
   );
 }
 
-export function LoginForm({ invitation }: { invitation?: EnrollmentStart }) {
+export function LoginForm({
+  invitation,
+  destination = "/",
+}: {
+  invitation?: EnrollmentStart;
+  destination?: string;
+}) {
   const [emailChallenge, setEmailChallenge] = useState<string>();
   const [enrollmentAuthenticated, setEnrollmentAuthenticated] = useState(false);
   const [accepted, setAccepted] = useState(false);
@@ -95,7 +102,7 @@ export function LoginForm({ invitation }: { invitation?: EnrollmentStart }) {
           throw new Error(
             "Your session could not be confirmed. Start sign-in again.",
           );
-        window.location.replace("/");
+        window.location.replace(destination);
         return;
       }
 
@@ -281,6 +288,13 @@ export function LoginForm({ invitation }: { invitation?: EnrollmentStart }) {
             </Button>
           )}
         </Form>
+      )}
+      {!invitation && !emailChallenge && (
+        <div className={styles.secondaryActions}>
+          <Link className={styles.link} href="/join-team" prefetch={false}>
+            Have a team invitation?
+          </Link>
+        </div>
       )}
     </section>
   );

@@ -1,0 +1,42 @@
+.form {
+  display: grid;
+  gap: var(--space-5);
+}
+
+.footer,
+.roleNotice {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+}
+
+.footer {
+  justify-content: flex-end;
+}
+
+.hint,
+.subject span {
+  color: var(--ui-muted);
+  font-size: var(--text-small);
+}
+
+.hint {
+  margin: 0;
+}
+
+.hint a {
+  color: var(--ui-primary);
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+.subject {
+  display: grid;
+  gap: var(--space-1);
+  padding: var(--space-4);
+  border: 1px solid var(--ui-divider);
+  border-radius: var(--ui-radius);
+  background: var(--ui-subtle);
+  overflow-wrap: anywhere;
+}

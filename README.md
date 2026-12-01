@@ -83,6 +83,23 @@ POST when the recipient selects **Check invitation**. **Continue to setup** star
 The recipient creates or confirms a password, enters the emailed code, and accepts the invitation.
 Delivery still requires the API's reviewed production worker and public HTTPS portal.
 
+### Organization team management
+
+Open **Team** at `/team` to browse members. Owners can manage member access, invite new teammates
+with an active custom role, and track acceptance or revoke an outstanding invitation. Use
+**Roles & permissions** to change an existing teammate’s role. Search and status filters apply
+to the current page.
+
+Invitees can open **Have a team invitation?** on the sign-in page or visit `/join-team`. They
+paste the code from Resend, create a password, and sign in with the invited email and an email
+verification code. An invitation is for a new account and expires after 24 hours.
+
+This feature requires the reviewed team invitation migration and API routes. Sending invitations
+also requires Resend, organization email OTP, role writes, and a plan that includes Roles &
+Permissions. For a smoke test, send an invitation to a new test address, accept it once, and
+verify that revoking a different invitation prevents redemption. Suspend and restore the test
+teammate to verify that sign-in and session access follow membership status.
+
 ### Sign-in and session isolation
 
 The portal uses password plus email OTP for organization owners. The API must have the reviewed

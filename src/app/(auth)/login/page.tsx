@@ -2,6 +2,7 @@ import { Suspense } from "react";
 import { redirect } from "next/navigation";
 import { AuthNotice } from "@/components/auth/auth-notice";
 import { LoginForm } from "@/components/auth/login-form";
+import { safeDestination } from "@/lib/auth/contracts";
 import { getSession } from "@/lib/auth/session.server";
 
 export const metadata = {
@@ -9,9 +10,14 @@ export const metadata = {
   robots: { index: false, follow: false },
 };
 
-async function Login() {
+type Props = {
+  searchParams: Promise<{ next?: string | string[] }>;
+};
+
+async function Login({ searchParams }: Props) {
+  const destination = safeDestination((await searchParams).next);
   const result = await getSession();
-  if (result.kind === "authenticated") redirect("/");
+  if (result.kind === "authenticated") redirect(destination);
   if (result.kind === "unavailable" || result.kind === "denied") {
     return (
       <AuthNotice
@@ -21,13 +27,13 @@ async function Login() {
       />
     );
   }
-  return <LoginForm />;
+  return <LoginForm destination={destination} />;
 }
 
-export default function LoginPage() {
+export default function LoginPage(props: Props) {
   return (
     <Suspense fallback={null}>
-      <Login />
+      <Login {...props} />
     </Suspense>
   );
 }
