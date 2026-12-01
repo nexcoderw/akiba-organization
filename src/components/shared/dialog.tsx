@@ -2,6 +2,7 @@
 
 import { useEffect, useId, useRef, useState, type ReactNode } from "react";
 
+import type { IconName } from "./icon";
 import { IconButton } from "./icon-button";
 import styles from "./dialog.module.css";
 
@@ -42,22 +43,26 @@ export function Dialog({
   description,
   size = "medium",
   placement = "center",
+  closeIcon = "close",
   dismissible = true,
   returnFocus,
   onClose,
   footer,
+  footerTone = "subtle",
   children,
 }: {
   readonly title: ReactNode;
   readonly description?: ReactNode;
   readonly placement?: "center" | "right";
   readonly size?: "small" | "medium" | "large";
+  readonly closeIcon?: IconName;
   /** False while a request is pending, so Escape, backdrop and close cannot abandon it. */
   readonly dismissible?: boolean;
   /** Explicit trigger: Safari does not focus buttons on click, so activeElement is unreliable. */
   readonly returnFocus?: HTMLElement | null;
   readonly onClose: () => void;
   readonly footer?: ReactNode;
+  readonly footerTone?: "subtle" | "surface";
   readonly children?: ReactNode;
 }) {
   const id = useId();
@@ -146,14 +151,18 @@ export function Dialog({
             ) : null}
           </div>
           <IconButton
-            icon="close"
+            icon={closeIcon}
             label="Close"
             onClick={onClose}
             disabled={!dismissible}
           />
         </div>
         <div className={styles.body}>{children}</div>
-        {footer ? <div className={styles.footer}>{footer}</div> : null}
+        {footer ? (
+          <div className={styles.footer} data-tone={footerTone}>
+            {footer}
+          </div>
+        ) : null}
       </div>
     </dialog>
   );

@@ -77,6 +77,9 @@
   border-block-start: 1px solid var(--ui-divider);
   background: var(--ui-subtle);
 }
+.footer[data-tone="surface"] {
+  background: var(--ui-surface);
+}
 @media (min-width: 30rem) {
   .footer {
     grid-auto-flow: column;
