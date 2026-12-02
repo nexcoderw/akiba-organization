@@ -83,6 +83,15 @@ export function TeamMemberProfileForm({
   const [previewUnavailable, setPreviewUnavailable] = useState(false);
   const phoneNumber = member.phoneNumber ?? "";
 
+  function updateDirty(form: HTMLFormElement | null) {
+    if (!form) return;
+    const data = new FormData(form);
+    onDirtyChange(
+      data.get("displayName") !== member.displayName ||
+        data.get("phoneNumber") !== phoneNumber,
+    );
+  }
+
   async function persist(data: FormData) {
     data.set("id", member.id);
     data.set("version", String(version));
@@ -96,7 +105,9 @@ export function TeamMemberProfileForm({
         toast.error(result.message);
       }
     } catch {
-      toast.warning("We couldn’t confirm the update. Check the current profile.");
+      toast.warning(
+        "We couldn’t confirm the update. Check the current profile.",
+      );
       onStale();
     }
     return false;
@@ -145,14 +156,6 @@ export function TeamMemberProfileForm({
     <Form
       id={formId}
       className={styles.form}
-      onChange={(event) => {
-        if (event.target === picker.current) return;
-        const data = new FormData(event.currentTarget);
-        onDirtyChange(
-          data.get("displayName") !== member.displayName ||
-            data.get("phoneNumber") !== phoneNumber,
-        );
-      }}
       onSubmitAction={async (data) => {
         if (
           pending ||
@@ -180,6 +183,7 @@ export function TeamMemberProfileForm({
         name="displayName"
         maxLength={160}
         defaultValue={member.displayName}
+        onChange={(event) => updateDirty(event.currentTarget.form)}
         disabled={pending}
         required
         data-autofocus
@@ -202,6 +206,7 @@ export function TeamMemberProfileForm({
         placeholder="+250788123456"
         hint="Use international format, starting with +."
         defaultValue={phoneNumber}
+        onChange={(event) => updateDirty(event.currentTarget.form)}
         disabled={pending}
       />
       <div className={styles.photo}>
@@ -236,7 +241,9 @@ export function TeamMemberProfileForm({
           type="button"
           className={styles.dropzone}
           aria-label={
-            preview ? "Browse to replace profile photo" : "Browse for a profile photo"
+            preview
+              ? "Browse to replace profile photo"
+              : "Browse for a profile photo"
           }
           aria-describedby={`${id}-photo-hint`}
           aria-disabled={pending}
