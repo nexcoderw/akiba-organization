@@ -42,7 +42,13 @@ function MemberDetails({ member }: { member: TeamMember }) {
       <dl className={styles.access}>
         <div>
           <dt>Membership</dt>
-          <dd>{member.isOwner ? "Organization owner" : "Team member"}</dd>
+          <dd>
+            {member.isOwner
+              ? "Organization owner"
+              : member.status === "DIRECTORY_ONLY"
+                ? "Employee"
+                : "Team member"}
+          </dd>
         </div>
         <div>
           <dt>Workspace access</dt>
@@ -75,10 +81,13 @@ export function TeamMemberDialog({
   const { kind, member } = intent;
   const readOnly = kind === "member-details";
   const remove = kind === "member-remove";
+  const directoryOnly = member.status === "DIRECTORY_ONLY";
   const restore = member.status === "SUSPENDED";
   const status = remove ? "REVOKED" : restore ? "ACTIVE" : "SUSPENDED";
   const action = remove
-    ? "Remove member"
+    ? directoryOnly
+      ? "Remove employee"
+      : "Remove member"
     : restore
       ? "Restore access"
       : "Suspend access";
@@ -174,16 +183,22 @@ export function TeamMemberDialog({
               }
             }}
           >
-            <input type="hidden" name="kind" value="status" />
+            <input
+              type="hidden"
+              name="kind"
+              value={directoryOnly ? "remove-employee" : "status"}
+            />
             <input type="hidden" name="id" value={member.id} />
             <input type="hidden" name="version" value={member.version} />
             <input type="hidden" name="status" value={status} />
             <p className={styles.explanation} data-danger={remove || undefined}>
-              {remove
-                ? "Removing this member ends their current sessions and permanently revokes their access to this organization."
-                : restore
-                  ? "Restoring access lets this teammate sign in again."
-                  : "Suspending access ends current sessions and blocks sign-in until access is restored."}
+              {remove && directoryOnly
+                ? "This removes the employee from the roster. Revoke any outstanding invitation before removing them."
+                : remove
+                  ? "Removing this member ends their current sessions and permanently revokes their access to this organization."
+                  : restore
+                    ? "Restoring access lets this teammate sign in again."
+                    : "Suspending access ends current sessions and blocks sign-in until access is restored."}
             </p>
           </Form>
         )}
