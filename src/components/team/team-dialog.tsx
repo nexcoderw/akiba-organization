@@ -175,6 +175,17 @@ export function TeamDialog({
               disabled={pending}
               required
             />
+            <Input
+              id={`${id}-phone`}
+              name="phoneNumber"
+              label="Phone number (optional)"
+              type="tel"
+              autoComplete="off"
+              maxLength={16}
+              pattern="[+][1-9][0-9]{6,14}"
+              hint="Use international format, starting with +."
+              disabled={pending}
+            />
             <Select
               id={`${id}-role`}
               name="roleId"

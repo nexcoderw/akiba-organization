@@ -36,6 +36,8 @@ function parseChange(form: FormData): TeamOperation | null {
   if (kind === "invite") {
     const displayName = form.get("displayName");
     const email = form.get("email");
+    const rawPhone = form.get("phoneNumber");
+    const phoneNumber = typeof rawPhone === "string" ? rawPhone.trim() : "";
     const roleId = form.get("roleId");
     if (
       typeof displayName !== "string" ||
@@ -44,6 +46,8 @@ function parseChange(form: FormData): TeamOperation | null {
       typeof email !== "string" ||
       email.length > 254 ||
       !/^[^\s@]+@[^\s@]+\.[^\s@]+$/u.test(email.trim()) ||
+      (rawPhone !== null && typeof rawPhone !== "string") ||
+      (phoneNumber !== "" && !isTeamPhone(phoneNumber)) ||
       !isRoleId(roleId)
     )
       return null;
@@ -51,6 +55,7 @@ function parseChange(form: FormData): TeamOperation | null {
       kind,
       displayName: displayName.trim(),
       email: email.trim(),
+      phoneNumber: phoneNumber || undefined,
       roleId,
     };
   }
@@ -212,6 +217,7 @@ export async function updateTeamMemberProfile(
   const id = form.get("id");
   const version = form.get("version");
   const phone = form.get("phoneNumber");
+  const displayName = form.get("displayName");
   const photo = form.get("photo");
   const remove = form.get("removePhoto") === "true";
   if (
@@ -219,6 +225,10 @@ export async function updateTeamMemberProfile(
     typeof version !== "string" ||
     !/^[1-9]\d{0,9}$/u.test(version) ||
     Number(version) > 2_147_483_646 ||
+    typeof displayName !== "string" ||
+    !displayName.trim() ||
+    displayName.length > 160 ||
+    /[\p{Cc}\p{Cs}]/u.test(displayName) ||
     typeof phone !== "string" ||
     (phone.trim() !== "" && !isTeamPhone(phone.trim())) ||
     (photo !== null &&
@@ -228,7 +238,7 @@ export async function updateTeamMemberProfile(
         photo.size > 256 * 1024 ||
         remove))
   )
-    return error("Check the phone number and photo.");
+    return error("Check the name, phone number and photo.");
 
   try {
     if (!(await verifiedOrigin()))
@@ -239,6 +249,7 @@ export async function updateTeamMemberProfile(
 
     const fields = new FormData();
     fields.set("expectedVersion", version);
+    fields.set("displayName", displayName.trim());
     fields.set("phoneNumber", phone.trim());
     if (remove) fields.set("removePhoto", "true");
     if (photo instanceof File) fields.set("photo", photo, "photo.jpg");

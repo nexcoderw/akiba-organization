@@ -16,7 +16,13 @@ const base = "/api/v1/owner/organizations/team";
 
 export type TeamOperation =
   | { kind: "members" | "invitations"; after?: string }
-  | { kind: "invite"; displayName: string; email: string; roleId: string }
+  | {
+      kind: "invite";
+      displayName: string;
+      email: string;
+      phoneNumber?: string;
+      roleId: string;
+    }
   | {
       kind: "status";
       id: string;
@@ -49,6 +55,7 @@ export async function requestTeam(operation: TeamOperation) {
       body = {
         displayName: operation.displayName,
         email: operation.email,
+        phoneNumber: operation.phoneNumber,
         roleId: operation.roleId,
       };
       break;
