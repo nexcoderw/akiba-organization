@@ -31,49 +31,75 @@ async function verifiedOrigin() {
   );
 }
 
+function parseVersion(value: FormDataEntryValue | null) {
+  if (typeof value !== "string" || !/^[1-9]\d{0,9}$/u.test(value)) return null;
+  const version = Number(value);
+  return version <= 2_147_483_646 ? version : null;
+}
+
 function parseChange(form: FormData): TeamOperation | null {
   const kind = form.get("kind");
-  if (kind === "invite") {
+  if (
+    kind === "invite" ||
+    kind === "add-employee" ||
+    kind === "edit-employee"
+  ) {
     const displayName = form.get("displayName");
-    const email = form.get("email");
     const rawPhone = form.get("phoneNumber");
     const phoneNumber = typeof rawPhone === "string" ? rawPhone.trim() : "";
-    const roleId = form.get("roleId");
     if (
       typeof displayName !== "string" ||
       !displayName.trim() ||
       displayName.length > 160 ||
+      /[\p{Cc}\p{Cs}]/u.test(displayName) ||
+      (rawPhone !== null && typeof rawPhone !== "string") ||
+      (phoneNumber !== "" && !isTeamPhone(phoneNumber))
+    )
+      return null;
+    const details = {
+      displayName: displayName.trim(),
+      phoneNumber: phoneNumber || undefined,
+    };
+    if (kind === "edit-employee") {
+      const id = form.get("id");
+      const expectedVersion = parseVersion(form.get("version"));
+      if (!isRoleId(id) || expectedVersion === null) return null;
+      return { kind, id, expectedVersion, ...details };
+    }
+    const email = form.get("email");
+    if (
       typeof email !== "string" ||
       email.length > 254 ||
-      !/^[^\s@]+@[^\s@]+\.[^\s@]+$/u.test(email.trim()) ||
-      (rawPhone !== null && typeof rawPhone !== "string") ||
-      (phoneNumber !== "" && !isTeamPhone(phoneNumber)) ||
-      !isRoleId(roleId)
+      !/^[^\s@]+@[^\s@]+\.[^\s@]+$/u.test(email.trim())
     )
+      return null;
+    if (kind === "add-employee")
+      return { kind, email: email.trim(), ...details };
+    const roleId = form.get("roleId");
+    const employeeId = form.get("employeeId");
+    if (!isRoleId(roleId) || (employeeId !== null && !isRoleId(employeeId)))
       return null;
     return {
       kind,
-      displayName: displayName.trim(),
       email: email.trim(),
-      phoneNumber: phoneNumber || undefined,
       roleId,
+      employeeId: employeeId ?? undefined,
+      ...details,
     };
   }
 
   const id = form.get("id");
   if (!isRoleId(id)) return null;
-  if (kind === "revoke") return { kind, id };
+  if (kind === "revoke" || kind === "remove-employee") return { kind, id };
   const status = form.get("status");
-  const version = form.get("version");
+  const expectedVersion = parseVersion(form.get("version"));
   if (
     kind !== "status" ||
     !isMembershipChange(status) ||
-    typeof version !== "string" ||
-    !/^[1-9]\d{0,9}$/u.test(version) ||
-    Number(version) > 2_147_483_646
+    expectedVersion === null
   )
     return null;
-  return { kind, id, status, expectedVersion: Number(version) };
+  return { kind, id, status, expectedVersion };
 }
 
 export async function loadTeamRoleOptions(after?: string) {
@@ -123,6 +149,15 @@ export async function changeTeam(form: FormData): Promise<TeamMutationResult> {
     }
     if (result.status === 204) {
       revalidatePath("/team");
+      if (mutation.kind === "add-employee")
+        return {
+          kind: "success",
+          message: "Employee saved without portal access.",
+        };
+      if (mutation.kind === "edit-employee")
+        return { kind: "success", message: "Employee updated." };
+      if (mutation.kind === "remove-employee")
+        return { kind: "success", message: "Employee removed." };
       return {
         kind: "success",
         message:
@@ -146,11 +181,17 @@ export async function changeTeam(form: FormData): Promise<TeamMutationResult> {
       return error("Too many requests. Wait before trying again.");
     if (result.status === 400)
       return error("Check the information and try again.");
+    if (result.status === 409 && mutation.kind === "add-employee")
+      return error("That email already belongs to a record in this team.");
+    if (result.status === 409 && mutation.kind === "remove-employee")
+      return error(
+        "Revoke the outstanding invitation before removing this employee.",
+      );
     if (mutation.kind === "invite" && result.status === 409)
       return {
         kind: "stale",
         message:
-          "An invitation may already be outstanding. Check the invitations list.",
+          "This email may already have a membership or an outstanding invitation. Check the team and invitations lists.",
       };
     if ([404, 409, 412].includes(result.status))
       return {

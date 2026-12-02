@@ -10,6 +10,7 @@ export const memberLabels: Record<TeamMember["status"], string> = {
   PENDING: "Pending",
   SUSPENDED: "Suspended",
   REVOKED: "Revoked",
+  DIRECTORY_ONLY: "No portal access",
 };
 
 export const invitationLabels: Record<TeamInvitation["status"], string> = {
@@ -78,12 +79,14 @@ export function TeamMemberCard({
   onDetails,
   onEdit,
   onRemove,
+  onInvite,
 }: {
   member: TeamMember;
   isCurrentMember: boolean;
   onDetails: (trigger: HTMLButtonElement) => void;
   onEdit?: (trigger: HTMLButtonElement) => void;
   onRemove?: (trigger: HTMLButtonElement) => void;
+  onInvite?: (trigger: HTMLButtonElement) => void;
 }) {
   return (
     <PersonCard
@@ -103,12 +106,20 @@ export function TeamMemberCard({
           >
             View details
           </Button>
-          {(onEdit || onRemove) && (
+          {(onEdit || onRemove || onInvite) && (
             <div className={styles.actions}>
+              {onInvite && (
+                <IconButton
+                  icon="email"
+                  label={`Invite ${member.displayName} to the portal`}
+                  aria-haspopup="dialog"
+                  onClick={(event) => onInvite(event.currentTarget)}
+                />
+              )}
               {onEdit && (
                 <IconButton
                   icon="edit"
-                  label={`Edit access for ${member.displayName}`}
+                  label={`Edit ${member.displayName}`}
                   aria-haspopup="dialog"
                   onClick={(event) => onEdit(event.currentTarget)}
                 />

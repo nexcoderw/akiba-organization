@@ -116,7 +116,7 @@ export function TeamWorkspace({
         title={label}
         description={
           tab === "members"
-            ? "View and manage access for members of your organization."
+            ? "Manage employees and their access to the organization portal."
             : "Send invitations and track who has joined your organization."
         }
         actions={
@@ -124,7 +124,12 @@ export function TeamWorkspace({
             <Button
               icon={<Icon name="add" />}
               aria-haspopup="dialog"
-              onClick={(event) => open({ kind: "invite" }, event.currentTarget)}
+              onClick={(event) =>
+                open(
+                  { kind: tab === "members" ? "add" : "invite" },
+                  event.currentTarget,
+                )
+              }
             >
               {tab === "members" ? "Add member" : "Invite teammate"}
             </Button>
@@ -192,7 +197,7 @@ export function TeamWorkspace({
                 filtering
                   ? "Try a different search or status."
                   : tab === "members"
-                    ? "Teammates appear here once they join your organization."
+                    ? "Add an employee to the roster or invite a teammate to the portal."
                     : "Invitations and their acceptance status will appear here."
               }
             >
@@ -211,13 +216,17 @@ export function TeamWorkspace({
           ) : tab === "members" ? (
             <ul className={styles.grid} role="list">
               {visibleMembers.map((member) => {
+                const directoryOnly = member.status === "DIRECTORY_ONLY";
                 const isCurrentMember =
+                  !directoryOnly &&
                   member.email.toLowerCase() === signedInEmail.toLowerCase();
                 const canManage =
                   canInvite &&
                   !member.isOwner &&
                   !isCurrentMember &&
-                  (member.status === "ACTIVE" || member.status === "SUSPENDED");
+                  (directoryOnly ||
+                    member.status === "ACTIVE" ||
+                    member.status === "SUSPENDED");
                 return (
                   <li key={member.id}>
                     <TeamMemberCard
@@ -229,7 +238,21 @@ export function TeamWorkspace({
                       onEdit={
                         canManage
                           ? (trigger) =>
-                              open({ kind: "member-edit", member }, trigger)
+                              open(
+                                directoryOnly
+                                  ? { kind: "edit-employee", employee: member }
+                                  : { kind: "member-edit", member },
+                                trigger,
+                              )
+                          : undefined
+                      }
+                      onInvite={
+                        canManage && directoryOnly
+                          ? (trigger) =>
+                              open(
+                                { kind: "invite", employee: member },
+                                trigger,
+                              )
                           : undefined
                       }
                       onRemove={
@@ -294,7 +317,10 @@ export function TeamWorkspace({
         </EmptyState>
       )}
       {dialog &&
-        (dialog.intent.kind === "invite" || dialog.intent.kind === "revoke" ? (
+        (dialog.intent.kind === "invite" ||
+        dialog.intent.kind === "add" ||
+        dialog.intent.kind === "edit-employee" ||
+        dialog.intent.kind === "revoke" ? (
           <TeamDialog
             intent={dialog.intent}
             returnFocus={dialog.trigger}

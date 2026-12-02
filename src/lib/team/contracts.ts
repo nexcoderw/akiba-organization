@@ -3,13 +3,14 @@ import { isRoleId } from "../roles/contracts";
 
 export const memberStatuses = [
   "PENDING",
+  "DIRECTORY_ONLY",
   "ACTIVE",
   "SUSPENDED",
   "REVOKED",
 ] as const;
 export type MembershipChange = Exclude<
   (typeof memberStatuses)[number],
-  "PENDING"
+  "PENDING" | "DIRECTORY_ONLY"
 >;
 
 export const invitationStatuses = [
@@ -62,7 +63,7 @@ function matches<T extends string>(
 }
 
 export function isMembershipChange(value: unknown): value is MembershipChange {
-  return matches(memberStatuses, value) && value !== "PENDING";
+  return value === "ACTIVE" || value === "SUSPENDED" || value === "REVOKED";
 }
 
 function isText(value: unknown, maximum: number): value is string {

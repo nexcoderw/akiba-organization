@@ -22,7 +22,22 @@ export type TeamOperation =
       email: string;
       phoneNumber?: string;
       roleId: string;
+      employeeId?: string;
     }
+  | {
+      kind: "add-employee";
+      displayName: string;
+      email: string;
+      phoneNumber?: string;
+    }
+  | {
+      kind: "edit-employee";
+      id: string;
+      expectedVersion: number;
+      displayName: string;
+      phoneNumber?: string;
+    }
+  | { kind: "remove-employee"; id: string }
   | {
       kind: "status";
       id: string;
@@ -57,7 +72,30 @@ export async function requestTeam(operation: TeamOperation) {
         email: operation.email,
         phoneNumber: operation.phoneNumber,
         roleId: operation.roleId,
+        employeeId: operation.employeeId,
       };
+      break;
+    case "add-employee":
+      path = `${base}/employees`;
+      method = "POST";
+      body = {
+        displayName: operation.displayName,
+        email: operation.email,
+        phoneNumber: operation.phoneNumber,
+      };
+      break;
+    case "edit-employee":
+    case "remove-employee":
+      if (!isRoleId(operation.id)) return { status: 400, body: null };
+      path = `${base}/employees/${operation.id}`;
+      method = operation.kind === "edit-employee" ? "PATCH" : "DELETE";
+      if (operation.kind === "edit-employee") {
+        body = {
+          displayName: operation.displayName,
+          phoneNumber: operation.phoneNumber,
+          expectedVersion: operation.expectedVersion,
+        };
+      }
       break;
     case "status":
       if (!isRoleId(operation.id)) return { status: 400, body: null };
