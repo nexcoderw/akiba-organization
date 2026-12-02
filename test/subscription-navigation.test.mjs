@@ -5,6 +5,6 @@ import { navigationLinks } from "../src/constant/navigation-links.ts";
 test("lists all implemented organization workspaces in the sidebar", () => {
   assert.deepEqual(
     navigationLinks.map(({ href }) => href),
-    ["/", "/roles", "/reports", "/branches", "/audit-logs"],
+    ["/", "/team", "/roles", "/reports", "/branches", "/audit-logs"],
   );
 });
