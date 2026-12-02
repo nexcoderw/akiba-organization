@@ -1,0 +1,53 @@
+.form {
+  display: grid;
+  gap: var(--space-3);
+  padding-block: var(--space-4);
+  border-block: 1px solid var(--ui-divider);
+}
+
+.form h3 {
+  margin: 0;
+  font-size: var(--text-h5);
+}
+
+.photo,
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.preview {
+  flex: none;
+  border-radius: var(--ui-radius);
+  object-fit: cover;
+}
+
+.file {
+  display: grid;
+  flex: 1 1 14rem;
+  min-inline-size: 0;
+  gap: var(--space-1);
+}
+
+.file label {
+  font-size: var(--text-small);
+  font-weight: var(--weight-semibold);
+}
+
+.file input {
+  max-inline-size: 100%;
+  font: inherit;
+  font-size: var(--text-small);
+}
+
+.hint {
+  margin: 0;
+  color: var(--ui-muted);
+  font-size: var(--text-small);
+}
+
+.save {
+  justify-self: start;
+}
