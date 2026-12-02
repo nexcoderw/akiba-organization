@@ -10,6 +10,7 @@ import { isRoleId } from "../roles/contracts";
 import { readRoles } from "../roles/roles.server";
 import {
   isMembershipChange,
+  isTeamPhone,
   parseTeamInvitation,
   type TeamMutationResult,
 } from "./contracts";
@@ -203,4 +204,63 @@ export async function acceptTeamInvitation(
     );
   }
   return error("Team setup is temporarily unavailable. Try again later.");
+}
+
+export async function updateTeamMemberProfile(
+  form: FormData,
+): Promise<TeamMutationResult> {
+  const id = form.get("id");
+  const version = form.get("version");
+  const phone = form.get("phoneNumber");
+  const photo = form.get("photo");
+  const remove = form.get("removePhoto") === "true";
+  if (
+    !isRoleId(id) ||
+    typeof version !== "string" ||
+    !/^[1-9]\d{0,9}$/u.test(version) ||
+    Number(version) > 2_147_483_646 ||
+    typeof phone !== "string" ||
+    (phone.trim() !== "" && !isTeamPhone(phone.trim())) ||
+    (photo !== null &&
+      (!(photo instanceof File) ||
+        photo.type !== "image/jpeg" ||
+        photo.size === 0 ||
+        photo.size > 256 * 1024 ||
+        remove))
+  )
+    return error("Check the phone number and photo.");
+
+  try {
+    if (!(await verifiedOrigin()))
+      return error("Reload the page and try again.");
+    const session = await getSession();
+    if (session.kind !== "authenticated")
+      return error("Sign in to edit this profile.");
+
+    const fields = new FormData();
+    fields.set("expectedVersion", version);
+    fields.set("phoneNumber", phone.trim());
+    if (remove) fields.set("removePhoto", "true");
+    if (photo instanceof File) fields.set("photo", photo, "photo.jpg");
+    const result = await requestTeam({ kind: "profile", id, fields });
+    if (result.status === 204) {
+      revalidatePath("/team");
+      return { kind: "success", message: "Team profile updated." };
+    }
+    if (result.status === 403)
+      return error("You don’t have permission to edit this profile.");
+    if (result.status === 401) return error("Sign in again to continue.");
+    if (result.status === 400 || result.status === 413)
+      return error("Check the phone number and choose a smaller photo.");
+    if (result.status === 429)
+      return error("Too many profile updates. Wait before trying again.");
+    if ([404, 409, 412].includes(result.status))
+      return {
+        kind: "stale",
+        message: "This profile changed. Review its latest details.",
+      };
+  } catch {
+    return { kind: "stale", message: unknownChange };
+  }
+  return { kind: "stale", message: unknownChange };
 }
