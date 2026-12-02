@@ -61,6 +61,10 @@
   text-transform: uppercase;
 }
 
+.group + .group {
+  margin-block-start: var(--space-5);
+}
+
 /* ---------- Track (hosts the sliding highlight) ---------- */
 .track {
   position: relative;
