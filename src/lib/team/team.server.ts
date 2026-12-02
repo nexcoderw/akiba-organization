@@ -23,6 +23,7 @@ export type TeamOperation =
       status: MembershipChange;
       expectedVersion: number;
     }
+  | { kind: "profile"; id: string; fields: FormData }
   | { kind: "revoke"; id: string }
   | { kind: "accept"; invitationCode: string; password: string };
 
@@ -60,6 +61,12 @@ export async function requestTeam(operation: TeamOperation) {
         expectedVersion: operation.expectedVersion,
       };
       break;
+    case "profile":
+      if (!isRoleId(operation.id)) return { status: 400, body: null };
+      path = `${base}/members/${operation.id}/profile`;
+      method = "PATCH";
+      body = operation.fields;
+      break;
     case "revoke":
       if (!isRoleId(operation.id)) return { status: 400, body: null };
       path = `${base}/invitations/${operation.id}/revoke`;
@@ -84,15 +91,23 @@ export async function requestTeam(operation: TeamOperation) {
       headers.set("x-owner-csrf-token", incoming.csrf);
     }
   }
-  if (body) headers.set("Content-Type", "application/json");
+  if (body && !(body instanceof FormData))
+    headers.set("Content-Type", "application/json");
 
   const response = await fetch(config.apiOrigin + path, {
     method,
     headers,
-    body: body ? JSON.stringify(body) : undefined,
+    body:
+      body instanceof FormData ? body : body ? JSON.stringify(body) : undefined,
     cache: "no-store",
     redirect: "error",
-    signal: AbortSignal.timeout(method === "GET" ? 22_000 : 25_000),
+    signal: AbortSignal.timeout(
+      operation.kind === "profile"
+        ? 50_000
+        : method === "GET"
+          ? 22_000
+          : 25_000,
+    ),
   });
   if (response.headers.has("set-cookie")) {
     await response.body?.cancel();
@@ -131,4 +146,47 @@ export function readTeamMembers(after?: string) {
 
 export function readTeamInvitations(after?: string) {
   return read("invitations", parseTeamInvitation, after);
+}
+
+export async function fetchTeamMemberPhoto(id: string): Promise<Response> {
+  if (!isRoleId(id)) return new Response(null, { status: 404 });
+  const config = getAuthConfig();
+  const incoming = ownerCookies((await cookies()).toString(), config.secure);
+  if (!incoming.header) return new Response(null, { status: 401 });
+  const response = await fetch(
+    `${config.apiOrigin}${base}/members/${id}/photo`,
+    {
+      headers: {
+        Accept: "image/jpeg",
+        Origin: config.adminOrigin,
+        Cookie: incoming.header,
+      },
+      cache: "no-store",
+      redirect: "error",
+      signal: AbortSignal.timeout(35_000),
+    },
+  );
+  if (
+    response.status === 200 &&
+    !response.headers.has("set-cookie") &&
+    response.headers.get("content-type")?.split(";")[0] === "image/jpeg" &&
+    response.body
+  )
+    return new Response(response.body, {
+      headers: {
+        "Cache-Control": "private, no-store",
+        "Content-Type": "image/jpeg",
+        "Cross-Origin-Resource-Policy": "same-origin",
+        "X-Content-Type-Options": "nosniff",
+      },
+    });
+
+  await response.body?.cancel();
+  const status = [401, 403, 404].includes(response.status)
+    ? response.status
+    : 502;
+  return new Response(null, {
+    status,
+    headers: { "Cache-Control": "no-store" },
+  });
 }
