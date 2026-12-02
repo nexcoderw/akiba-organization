@@ -33,13 +33,15 @@ const plannedGroups: readonly {
         slug: "customers",
         label: "Customers",
         icon: "team",
-        description: "Keep customer records, contacts, and account history together.",
+        description:
+          "Keep customer records, contacts, and account history together.",
       },
       {
         slug: "sales",
         label: "Sales",
         icon: "sales",
-        description: "Manage sales orders and follow their progress through fulfillment.",
+        description:
+          "Manage sales orders and follow their progress through fulfillment.",
       },
       {
         slug: "products",
@@ -51,13 +53,15 @@ const plannedGroups: readonly {
         slug: "inventory",
         label: "Inventory",
         icon: "inventory",
-        description: "Track stock levels, movements, and adjustments across branches.",
+        description:
+          "Track stock levels, movements, and adjustments across branches.",
       },
       {
         slug: "suppliers",
         label: "Suppliers",
         icon: "suppliers",
-        description: "Keep supplier contacts, terms, and purchasing history in one place.",
+        description:
+          "Keep supplier contacts, terms, and purchasing history in one place.",
       },
       {
         slug: "purchasing",
@@ -74,13 +78,15 @@ const plannedGroups: readonly {
         slug: "invoices",
         label: "Invoices",
         icon: "invoice",
-        description: "Manage invoices and see which balances are still outstanding.",
+        description:
+          "Manage invoices and see which balances are still outstanding.",
       },
       {
         slug: "payments",
         label: "Payments",
         icon: "payments",
-        description: "Record payments and match them to the invoices they settle.",
+        description:
+          "Record payments and match them to the invoices they settle.",
       },
       {
         slug: "expenses",
@@ -92,7 +98,8 @@ const plannedGroups: readonly {
         slug: "budgets",
         label: "Budgets",
         icon: "cash",
-        description: "Plan spending and compare actual costs with your budgets.",
+        description:
+          "Plan spending and compare actual costs with your budgets.",
       },
     ],
   },
@@ -109,13 +116,15 @@ const plannedGroups: readonly {
         slug: "projects",
         label: "Projects",
         icon: "list",
-        description: "Coordinate project work, tasks, and milestones across your team.",
+        description:
+          "Coordinate project work, tasks, and milestones across your team.",
       },
       {
         slug: "documents",
         label: "Documents",
         icon: "text",
-        description: "Organize shared documents and keep important records easy to find.",
+        description:
+          "Organize shared documents and keep important records easy to find.",
       },
     ],
   },
