@@ -73,13 +73,17 @@ export function TeamMemberDialog({
   onClose: () => void;
 }) {
   const id = useId();
+  const profileFormId = `${id}-profile`;
   const toast = useToast();
   const router = useRouter();
   const [pending, setPending] = useState(false);
   const [profilePending, setProfilePending] = useState(false);
+  const [profileDirty, setProfileDirty] = useState(false);
+  const [version, setVersion] = useState(intent.member.version);
   const busy = pending || profilePending;
   const { kind, member } = intent;
   const readOnly = kind === "member-details";
+  const edit = kind === "member-edit";
   const remove = kind === "member-remove";
   const directoryOnly = member.status === "DIRECTORY_ONLY";
   const restore = member.status === "SUSPENDED";
@@ -99,7 +103,7 @@ export function TeamMemberDialog({
           ? "Member details"
           : remove
             ? "Remove team member"
-            : "Edit member access"
+            : "Edit team member"
       }
       closeIcon="close-circle"
       returnFocus={returnFocus}
@@ -108,42 +112,57 @@ export function TeamMemberDialog({
       footerTone="surface"
       footer={
         readOnly ? undefined : (
-          <div className={styles.footer}>
+          <div className={styles.footer} data-edit={edit || undefined}>
+            {edit && (
+              <Button
+                type="submit"
+                form={profileFormId}
+                size="sm"
+                icon={<Icon name="check" />}
+                disabled={busy || !profileDirty}
+              >
+                Save changes
+              </Button>
+            )}
             <Button
-              variant="ghost"
+              variant="secondary"
               size="sm"
+              icon={<Icon name="close" />}
               onClick={onClose}
               disabled={busy}
               data-autofocus={remove || undefined}
             >
               Cancel
             </Button>
-            <Button
-              type="submit"
-              form={id}
-              variant="secondary"
-              size="sm"
-              className={remove ? styles.removeAction : undefined}
-              icon={
-                <Icon name={remove ? "delete" : restore ? "check" : "lock"} />
-              }
-              disabled={profilePending}
-              pending={pending}
-              loadingLabel="Updating member access"
-            >
-              {action}
-            </Button>
+            {remove && (
+              <Button
+                type="submit"
+                form={id}
+                variant="secondary"
+                size="sm"
+                className={styles.removeAction}
+                icon={<Icon name="delete" />}
+                pending={pending}
+                loadingLabel="Removing member"
+              >
+                {action}
+              </Button>
+            )}
           </div>
         )
       }
     >
       <div className={styles.details}>
-        <MemberDetails member={member} />
-        {kind === "member-edit" && (
+        {!edit && <MemberDetails member={member} />}
+        {edit && (
           <TeamMemberProfileForm
             member={member}
+            formId={profileFormId}
+            version={version}
             pending={busy}
             onPendingChange={setProfilePending}
+            onDirtyChange={setProfileDirty}
+            onPhotoSaved={() => setVersion((current) => current + 1)}
             onSaved={onClose}
             onStale={() => {
               router.refresh();
@@ -189,7 +208,7 @@ export function TeamMemberDialog({
               value={directoryOnly ? "remove-employee" : "status"}
             />
             <input type="hidden" name="id" value={member.id} />
-            <input type="hidden" name="version" value={member.version} />
+            <input type="hidden" name="version" value={version} />
             <input type="hidden" name="status" value={status} />
             <p className={styles.explanation} data-danger={remove || undefined}>
               {remove && directoryOnly
@@ -200,9 +219,22 @@ export function TeamMemberDialog({
                     ? "Restoring access lets this teammate sign in again."
                     : "Suspending access ends current sessions and blocks sign-in until access is restored."}
             </p>
+            {edit && (
+              <Button
+                type="submit"
+                variant="ghost"
+                size="sm"
+                icon={<Icon name={restore ? "check" : "lock"} />}
+                disabled={profilePending || profileDirty}
+                pending={pending}
+                loadingLabel="Updating member access"
+              >
+                {action}
+              </Button>
+            )}
           </Form>
         )}
-        {kind === "member-edit" && !busy && (
+        {edit && !busy && !profileDirty && (
           <Link className={styles.roles} href="/roles" prefetch={false}>
             Manage role assignments <Icon name="arrow-right" />
           </Link>

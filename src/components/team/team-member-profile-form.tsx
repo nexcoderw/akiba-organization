@@ -1,5 +1,5 @@
 import Image from "next/image";
-import { useId, useState } from "react";
+import { useId, useRef, useState } from "react";
 import { Button } from "@/components/shared/button";
 import { Form } from "@/components/shared/form";
 import { Icon } from "@/components/shared/icon";
@@ -52,55 +52,128 @@ async function squarePhoto(file: File) {
 
 export function TeamMemberProfileForm({
   member,
+  formId,
+  version,
   pending,
   onPendingChange,
+  onDirtyChange,
+  onPhotoSaved,
   onSaved,
   onStale,
 }: {
   member: TeamMember;
+  formId: string;
+  version: number;
   pending: boolean;
   onPendingChange: (pending: boolean) => void;
+  onDirtyChange: (dirty: boolean) => void;
+  onPhotoSaved: () => void;
   onSaved: () => void;
   onStale: () => void;
 }) {
   const id = useId();
   const toast = useToast();
-  const [photo, setPhoto] = useState<Awaited<ReturnType<typeof squarePhoto>>>();
-  const [removePhoto, setRemovePhoto] = useState(false);
-  const [cropping, setCropping] = useState(false);
+  const picker = useRef<HTMLInputElement>(null);
+  const locked = useRef(false);
+  const [dragging, setDragging] = useState(false);
+  const [updatingPhoto, setUpdatingPhoto] = useState(false);
+  const [preview, setPreview] = useState(
+    member.hasPhoto ? `/api/organization/team-photo/${member.id}` : null,
+  );
+  const [previewUnavailable, setPreviewUnavailable] = useState(false);
+  const phoneNumber = member.phoneNumber ?? "";
+
+  async function persist(data: FormData) {
+    data.set("id", member.id);
+    data.set("version", String(version));
+    try {
+      const result = await updateTeamMemberProfile(data);
+      if (result.kind === "success") return true;
+      if (result.kind === "stale") {
+        toast.warning(result.message);
+        onStale();
+      } else {
+        toast.error(result.message);
+      }
+    } catch {
+      toast.warning("We couldn’t confirm the update. Check the current profile.");
+      onStale();
+    }
+    return false;
+  }
+
+  async function changePhoto(file?: File) {
+    if (pending || locked.current) return;
+    locked.current = true;
+    onPendingChange(true);
+    setUpdatingPhoto(true);
+    try {
+      const data = new FormData();
+      data.set("displayName", member.displayName);
+      data.set("phoneNumber", phoneNumber);
+      let nextPreview: string | null = null;
+      if (file) {
+        try {
+          const cropped = await squarePhoto(file);
+          data.set("photo", cropped.blob, "photo.jpg");
+          nextPreview = cropped.preview;
+        } catch {
+          toast.error(
+            "Choose a JPEG, PNG, or WebP photo under 6 MB and 20 megapixels.",
+          );
+          return;
+        }
+      } else {
+        data.set("removePhoto", "true");
+      }
+      if (await persist(data)) {
+        setPreview(nextPreview);
+        setPreviewUnavailable(false);
+        onPhotoSaved();
+        toast.success(
+          file ? "Profile photo updated." : "Profile photo removed.",
+        );
+      }
+    } finally {
+      locked.current = false;
+      setUpdatingPhoto(false);
+      onPendingChange(false);
+    }
+  }
 
   return (
     <Form
+      id={formId}
       className={styles.form}
+      onChange={(event) => {
+        if (event.target === picker.current) return;
+        const data = new FormData(event.currentTarget);
+        onDirtyChange(
+          data.get("displayName") !== member.displayName ||
+            data.get("phoneNumber") !== phoneNumber,
+        );
+      }}
       onSubmitAction={async (data) => {
-        if (cropping) return;
+        if (
+          pending ||
+          locked.current ||
+          (data.get("displayName") === member.displayName &&
+            data.get("phoneNumber") === phoneNumber)
+        )
+          return;
+        locked.current = true;
         onPendingChange(true);
         try {
-          data.set("id", member.id);
-          data.set("version", String(member.version));
-          if (removePhoto) data.set("removePhoto", "true");
-          if (photo) data.set("photo", photo.blob, "photo.jpg");
-          const result = await updateTeamMemberProfile(data);
-          if (result.kind === "success") {
-            toast.success(result.message);
+          if (await persist(data)) {
+            toast.success("Team profile updated.");
             onSaved();
-          } else if (result.kind === "stale") {
-            toast.warning(result.message);
-            onStale();
-          } else {
-            toast.error(result.message);
           }
-        } catch {
-          toast.warning(
-            "We couldn’t confirm the update. Check the current profile.",
-          );
-          onStale();
         } finally {
+          locked.current = false;
           onPendingChange(false);
         }
       }}
     >
-      <h3>Edit profile</h3>
       <Input
         id={`${id}-name`}
         label="Full name"
@@ -109,6 +182,7 @@ export function TeamMemberProfileForm({
         defaultValue={member.displayName}
         disabled={pending}
         required
+        data-autofocus
       />
       <Input
         id={`${id}-email`}
@@ -125,92 +199,112 @@ export function TeamMemberProfileForm({
         autoComplete="off"
         maxLength={16}
         pattern="[+][1-9][0-9]{6,14}"
-        placeholder="+2507XXXXXXXX"
+        placeholder="+250788123456"
         hint="Use international format, starting with +."
-        defaultValue={member.phoneNumber ?? ""}
+        defaultValue={phoneNumber}
         disabled={pending}
       />
       <div className={styles.photo}>
-        {photo && (
-          <Image
-            src={photo.preview}
-            alt="Square photo preview"
-            width={64}
-            height={64}
-            unoptimized
-            className={styles.preview}
-          />
-        )}
-        <div className={styles.file}>
-          <label htmlFor={`${id}-photo`}>Profile photo (optional)</label>
-          <input
-            id={`${id}-photo`}
-            type="file"
-            accept="image/jpeg,image/png,image/webp"
-            aria-describedby={`${id}-hint`}
-            disabled={pending || cropping}
-            onChange={async (event) => {
-              const file = event.currentTarget.files?.[0];
-              event.currentTarget.value = "";
-              if (!file) return;
-              setCropping(true);
-              try {
-                setPhoto(await squarePhoto(file));
-                setRemovePhoto(false);
-              } catch {
-                toast.error(
-                  "Choose a JPEG, PNG, or WebP photo under 6 MB and 20 megapixels.",
-                );
-              } finally {
-                setCropping(false);
-              }
-            }}
-          />
-          <p id={`${id}-hint`} className={styles.hint}>
-            Photos are cropped to a square from the center.
-          </p>
-        </div>
-      </div>
-      {(photo || member.hasPhoto) && (
-        <div className={styles.actions}>
-          {photo && (
+        <div className={styles.photoHeader}>
+          <span className={styles.photoLabel}>Profile photo</span>
+          {preview && (
             <Button
               variant="ghost"
               size="sm"
-              disabled={pending || cropping}
-              onClick={() => setPhoto(undefined)}
+              icon={<Icon name="delete" />}
+              disabled={pending}
+              onClick={() => changePhoto()}
             >
-              Clear selection
-            </Button>
-          )}
-          {member.hasPhoto && !photo && (
-            <Button
-              variant="secondary"
-              size="sm"
-              disabled={pending || cropping}
-              onClick={() => setRemovePhoto((current) => !current)}
-            >
-              {removePhoto ? "Keep current photo" : "Remove current photo"}
+              Remove photo
             </Button>
           )}
         </div>
-      )}
-      {removePhoto && (
-        <p className={styles.hint}>
-          The current photo will be removed when you save.
-        </p>
-      )}
-      <Button
-        type="submit"
-        size="sm"
-        variant="secondary"
-        icon={<Icon name="check" />}
-        className={styles.save}
-        disabled={pending || cropping}
-        loadingLabel="Saving profile"
-      >
-        Save profile
-      </Button>
+        <input
+          ref={picker}
+          type="file"
+          accept="image/jpeg,image/png,image/webp"
+          aria-label="Choose a profile photo"
+          hidden
+          disabled={pending}
+          onChange={(event) => {
+            const file = event.currentTarget.files?.[0];
+            event.currentTarget.value = "";
+            if (file) void changePhoto(file);
+          }}
+        />
+        <button
+          type="button"
+          className={styles.dropzone}
+          aria-label={
+            preview ? "Browse to replace profile photo" : "Browse for a profile photo"
+          }
+          aria-describedby={`${id}-photo-hint`}
+          aria-disabled={pending}
+          aria-busy={updatingPhoto}
+          data-dragging={dragging || undefined}
+          onClick={() => {
+            if (!pending && !locked.current) picker.current?.click();
+          }}
+          onDragOver={(event) => {
+            event.preventDefault();
+            const acceptsFile =
+              !pending && event.dataTransfer.types.includes("Files");
+            event.dataTransfer.dropEffect = acceptsFile ? "copy" : "none";
+            setDragging(acceptsFile);
+          }}
+          onDragLeave={(event) => {
+            if (
+              !(event.relatedTarget instanceof Node) ||
+              !event.currentTarget.contains(event.relatedTarget)
+            )
+              setDragging(false);
+          }}
+          onDrop={(event) => {
+            event.preventDefault();
+            setDragging(false);
+            if (pending || locked.current) return;
+            const { files } = event.dataTransfer;
+            const file = files.item(0);
+            if (files.length === 1 && file) void changePhoto(file);
+            else if (files.length > 1) toast.error("Drop one photo at a time.");
+          }}
+        >
+          <span className={styles.photoTile} aria-hidden="true">
+            {preview && !previewUnavailable ? (
+              <Image
+                src={preview}
+                alt=""
+                width={64}
+                height={64}
+                unoptimized
+                className={styles.preview}
+                onError={() => setPreviewUnavailable(true)}
+              />
+            ) : (
+              <Icon name="user" />
+            )}
+          </span>
+          <span className={styles.dropCopy}>
+            <strong>
+              {updatingPhoto
+                ? "Updating photo…"
+                : dragging
+                  ? "Release to upload"
+                  : preview
+                    ? "Drop a replacement photo"
+                    : "Drop a profile photo"}
+            </strong>
+            <span id={`${id}-photo-hint`}>
+              Or browse files. JPEG, PNG or WebP up to 6 MB. Photos save
+              automatically as a square.
+            </span>
+          </span>
+          <span className={styles.browse} aria-hidden="true">
+            <Icon name="add" />
+            Browse
+          </span>
+        </button>
+      </div>
     </Form>
   );
 }

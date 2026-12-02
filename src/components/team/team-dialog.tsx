@@ -4,7 +4,6 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useId, useRef, useState } from "react";
 import { Button } from "@/components/shared/button";
-import { Checkbox } from "@/components/shared/checkbox";
 import { Dialog } from "@/components/shared/dialog";
 import { Form } from "@/components/shared/form";
 import { Icon } from "@/components/shared/icon";
@@ -42,6 +41,7 @@ export function TeamDialog({
   const invite =
     intent.kind === "invite" || (intent.kind === "add" && inviteOnAdd);
   const revoke = intent.kind === "revoke";
+  const editEmployee = intent.kind === "edit-employee";
   const employee =
     intent.kind === "invite" || intent.kind === "edit-employee"
       ? intent.employee
@@ -117,6 +117,17 @@ export function TeamDialog({
       : intent.kind === "add"
         ? "Save employee"
         : "Save changes";
+  const cancel = (
+    <Button
+      variant="secondary"
+      size="sm"
+      icon={<Icon name="close" />}
+      disabled={pending}
+      onClick={onClose}
+    >
+      Cancel
+    </Button>
+  );
 
   return (
     <Dialog
@@ -131,14 +142,17 @@ export function TeamDialog({
       returnFocus={returnFocus}
       dismissible={!pending}
       onClose={onClose}
+      footerTone="surface"
       footer={
-        <div className={styles.footer}>
-          <Button variant="secondary" disabled={pending} onClick={onClose}>
-            Cancel
-          </Button>
+        <div
+          className={styles.footer}
+          data-paired={intent.kind === "add" || editEmployee || undefined}
+        >
+          {!editEmployee && cancel}
           <Button
             type="submit"
             form={id}
+            size="sm"
             variant={revoke ? "danger" : "primary"}
             icon={<Icon name={revoke ? "lock" : invite ? "email" : "check"} />}
             pending={pending}
@@ -146,6 +160,7 @@ export function TeamDialog({
           >
             {action}
           </Button>
+          {editEmployee && cancel}
         </div>
       }
     >
@@ -239,20 +254,39 @@ export function TeamDialog({
               autoComplete="off"
               maxLength={16}
               pattern="[+][1-9][0-9]{6,14}"
+              placeholder="+250788123456"
               hint="Use international format, starting with +."
               defaultValue={employee?.phoneNumber ?? undefined}
               readOnly={intent.kind === "invite" && Boolean(employee)}
               disabled={pending}
             />
             {intent.kind === "add" && (
-              <Checkbox
-                id={`${id}-invite`}
-                label="Send a portal invitation now"
-                hint="Portal access starts after the employee accepts the invitation."
-                checked={inviteOnAdd}
-                onChange={(event) => setInviteOnAdd(event.target.checked)}
-                disabled={pending}
-              />
+              <label className={styles.inviteCard}>
+                <span className={styles.inviteIcon} aria-hidden="true">
+                  <Icon name="email" />
+                </span>
+                <span className={styles.inviteCopy}>
+                  <strong id={`${id}-invite-label`}>
+                    Send a portal invitation now
+                  </strong>
+                  <span id={`${id}-invite-hint`}>
+                    {inviteOnAdd
+                      ? "Access starts after the employee accepts."
+                      : "Leave unchecked to save the employee without portal access."}
+                  </span>
+                </span>
+                <span className={styles.inviteControl}>
+                  <input
+                    type="checkbox"
+                    aria-labelledby={`${id}-invite-label`}
+                    aria-describedby={`${id}-invite-hint`}
+                    checked={inviteOnAdd}
+                    onChange={(event) => setInviteOnAdd(event.target.checked)}
+                    disabled={pending}
+                  />
+                  <Icon name="check" className={styles.inviteCheck} />
+                </span>
+              </label>
             )}
             {invite && (
               <>
