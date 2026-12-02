@@ -1,3 +1,4 @@
+import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useId, useState } from "react";
@@ -9,6 +10,7 @@ import { useToast } from "@/components/shared/toast";
 import { changeTeam } from "@/lib/team/actions";
 import type { TeamMember } from "@/lib/team/contracts";
 import { memberLabels } from "./team-member-card";
+import { TeamMemberProfileForm } from "./team-member-profile-form";
 import styles from "./team-member-dialog.module.css";
 
 export type TeamMemberDialogIntent = {
@@ -17,11 +19,25 @@ export type TeamMemberDialogIntent = {
 };
 
 function MemberDetails({ member }: { member: TeamMember }) {
+  const [photoUnavailable, setPhotoUnavailable] = useState(false);
   return (
     <>
       <div className={styles.identity}>
-        <h3>{member.displayName}</h3>
-        <p>{member.email}</p>
+        {member.hasPhoto && !photoUnavailable && (
+          <Image
+            src={`/api/organization/team-photo/${member.id}`}
+            width={64}
+            height={64}
+            alt=""
+            unoptimized
+            onError={() => setPhotoUnavailable(true)}
+            className={styles.photo}
+          />
+        )}
+        <div>
+          <h3>{member.displayName}</h3>
+          <p>{member.email}</p>
+        </div>
       </div>
       <dl className={styles.access}>
         <div>
@@ -31,6 +47,10 @@ function MemberDetails({ member }: { member: TeamMember }) {
         <div>
           <dt>Workspace access</dt>
           <dd>{memberLabels[member.status]}</dd>
+        </div>
+        <div>
+          <dt>Phone number</dt>
+          <dd>{member.phoneNumber ?? "—"}</dd>
         </div>
       </dl>
     </>
@@ -50,6 +70,8 @@ export function TeamMemberDialog({
   const toast = useToast();
   const router = useRouter();
   const [pending, setPending] = useState(false);
+  const [profilePending, setProfilePending] = useState(false);
+  const busy = pending || profilePending;
   const { kind, member } = intent;
   const readOnly = kind === "member-details";
   const remove = kind === "member-remove";
@@ -73,7 +95,7 @@ export function TeamMemberDialog({
       closeIcon="close-circle"
       returnFocus={returnFocus}
       onClose={onClose}
-      dismissible={!pending}
+      dismissible={!busy}
       footerTone="surface"
       footer={
         readOnly ? undefined : (
@@ -82,7 +104,7 @@ export function TeamMemberDialog({
               variant="ghost"
               size="sm"
               onClick={onClose}
-              disabled={pending}
+              disabled={busy}
               data-autofocus={remove || undefined}
             >
               Cancel
@@ -96,6 +118,7 @@ export function TeamMemberDialog({
               icon={
                 <Icon name={remove ? "delete" : restore ? "check" : "lock"} />
               }
+              disabled={profilePending}
               pending={pending}
               loadingLabel="Updating member access"
             >
@@ -107,10 +130,23 @@ export function TeamMemberDialog({
     >
       <div className={styles.details}>
         <MemberDetails member={member} />
+        {kind === "member-edit" && (
+          <TeamMemberProfileForm
+            member={member}
+            pending={busy}
+            onPendingChange={setProfilePending}
+            onSaved={onClose}
+            onStale={() => {
+              router.refresh();
+              onClose();
+            }}
+          />
+        )}
         {!readOnly && (
           <Form
             id={id}
             onSubmitAction={async (data) => {
+              if (busy) return;
               setPending(true);
               try {
                 const result = await changeTeam(data);
@@ -151,7 +187,7 @@ export function TeamMemberDialog({
             </p>
           </Form>
         )}
-        {kind === "member-edit" && !pending && (
+        {kind === "member-edit" && !busy && (
           <Link className={styles.roles} href="/roles" prefetch={false}>
             Manage role assignments <Icon name="arrow-right" />
           </Link>
