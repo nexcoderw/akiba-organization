@@ -30,8 +30,7 @@
   align-items: center;
   gap: var(--space-3);
   padding: var(--space-3);
-  border: 1px solid var(--ui-divider);
-  border-radius: var(--ui-radius);
+  border: none;
   background: var(--ui-surface);
   cursor: pointer;
   transition:
@@ -40,6 +39,8 @@
 }
 
 .inviteCard:has(input:checked) {
+  border: 1px solid var(--ui-divider);
+  border-radius: var(--ui-radius);
   border-color: var(--ui-primary);
   background: var(--brand-50);
 }
@@ -72,11 +73,11 @@
   display: grid;
   gap: var(--space-1);
   overflow-wrap: anywhere;
+  font-size: var(--text-small);
 }
 
 .inviteCopy > span {
   color: var(--ui-muted);
-  font-size: var(--text-small);
 }
 
 .inviteControl {
