@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { Button } from "@/components/shared/button";
 import { Form } from "@/components/shared/form";
 import { Icon } from "@/components/shared/icon";
@@ -57,6 +58,7 @@ export function LoginForm({
   invitation?: EnrollmentStart;
   destination?: string;
 }) {
+  const router = useRouter();
   const [emailChallenge, setEmailChallenge] = useState<string>();
   const [enrollmentAuthenticated, setEnrollmentAuthenticated] = useState(false);
   const [accepted, setAccepted] = useState(false);
@@ -193,9 +195,7 @@ export function LoginForm({
         </p>
       )}
       {accepted ? (
-        <Button onClick={() => window.location.assign("/login")}>
-          Go to sign-in
-        </Button>
+        <Button onClick={() => router.replace("/login")}>Go to sign-in</Button>
       ) : (
         <Form onSubmitAction={submit} className={styles.form}>
           {needsPassword && !invitation && (
