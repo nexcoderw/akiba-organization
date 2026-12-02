@@ -72,20 +72,20 @@ export function Sidebar({
         <nav aria-label="Organization navigation">
           <div className={styles.track} ref={trackRef}>
             <span className={styles.indicator} aria-hidden="true" />
-            {navigationGroups.map(({ label: groupLabel, links }, groupIndex) => (
-              <div className={styles.group} key={groupLabel}>
+            {navigationGroups.map((group, groupIndex) => (
+              <div className={styles.group} key={group.label}>
                 <p
                   className={styles.heading}
                   id={`organization-nav-${groupIndex}`}
                 >
-                  {groupLabel}
+                  {group.label}
                 </p>
                 <ul
                   className={styles.links}
                   role="list"
                   aria-labelledby={`organization-nav-${groupIndex}`}
                 >
-                  {links.map(({ href, icon, label }, index) => {
+                  {group.links.map(({ href, icon, label }, index) => {
                     const active =
                       pathname === href ||
                       (href !== "/" && pathname.startsWith(`${href}/`));
