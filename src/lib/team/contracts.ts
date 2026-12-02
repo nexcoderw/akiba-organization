@@ -28,6 +28,8 @@ export interface TeamMember {
   status: (typeof memberStatuses)[number];
   version: number;
   isOwner: boolean;
+  phoneNumber: string | null;
+  hasPhoto: boolean;
 }
 
 export interface TeamInvitation {
@@ -73,6 +75,10 @@ function isDate(value: unknown): value is string {
   return isText(value, 40) && Number.isFinite(Date.parse(value));
 }
 
+export function isTeamPhone(value: unknown): value is string {
+  return typeof value === "string" && /^[+][1-9][0-9]{6,14}$/u.test(value);
+}
+
 export function parseTeamMember(value: unknown): TeamMember | null {
   if (
     !isRecord(value) ||
@@ -81,13 +87,33 @@ export function parseTeamMember(value: unknown): TeamMember | null {
     !isText(value.email, 254) ||
     !matches(memberStatuses, value.status) ||
     typeof value.isOwner !== "boolean" ||
+    typeof value.hasPhoto !== "boolean" ||
+    !(value.phoneNumber === null || isTeamPhone(value.phoneNumber)) ||
     typeof value.version !== "number" ||
     !Number.isSafeInteger(value.version) ||
     value.version < 1
   )
     return null;
-  const { id, displayName, email, status, version, isOwner } = value;
-  return { id, displayName, email, status, version, isOwner };
+  const {
+    id,
+    displayName,
+    email,
+    status,
+    version,
+    isOwner,
+    phoneNumber,
+    hasPhoto,
+  } = value;
+  return {
+    id,
+    displayName,
+    email,
+    status,
+    version,
+    isOwner,
+    phoneNumber,
+    hasPhoto,
+  };
 }
 
 export function parseTeamInvitation(value: unknown): TeamInvitation | null {
