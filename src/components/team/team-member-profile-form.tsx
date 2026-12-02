@@ -96,7 +96,9 @@ export function TeamMemberProfileForm({
         toast.error(result.message);
       }
     } catch {
-      toast.warning("We couldn’t confirm the update. Check the current profile.");
+      toast.warning(
+        "We couldn’t confirm the update. Check the current profile.",
+      );
       onStale();
     }
     return false;
@@ -236,7 +238,9 @@ export function TeamMemberProfileForm({
           type="button"
           className={styles.dropzone}
           aria-label={
-            preview ? "Browse to replace profile photo" : "Browse for a profile photo"
+            preview
+              ? "Browse to replace profile photo"
+              : "Browse for a profile photo"
           }
           aria-describedby={`${id}-photo-hint`}
           aria-disabled={pending}
