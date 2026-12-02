@@ -102,6 +102,22 @@ export function TeamMemberProfileForm({
     >
       <h3>Edit profile</h3>
       <Input
+        id={`${id}-name`}
+        label="Full name"
+        name="displayName"
+        maxLength={160}
+        defaultValue={member.displayName}
+        disabled={pending}
+        required
+      />
+      <Input
+        id={`${id}-email`}
+        label="Email address"
+        type="email"
+        value={member.email}
+        readOnly
+      />
+      <Input
         id={`${id}-phone`}
         label="Phone number"
         type="tel"
