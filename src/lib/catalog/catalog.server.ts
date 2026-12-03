@@ -8,7 +8,11 @@ import { parseBusinessEvent, parseItem, parsePage } from "./contracts";
 
 const base = "/api/v1/owner/organizations";
 export type CatalogPath =
-  "/catalog" | `/catalog/${string}` | "/audit-logs/business";
+  | "/catalog"
+  | `/catalog/${string}`
+  | "/inventory"
+  | `/inventory/${string}`
+  | "/audit-logs/business";
 
 export async function requestCatalog(
   path: CatalogPath,
