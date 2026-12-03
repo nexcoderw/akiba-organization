@@ -45,7 +45,10 @@ export async function submitBranch(form: FormData): Promise<string | null> {
     }
     if (status === 401) return "Sign in again to continue.";
     if (status === 403) return "Your role or plan does not allow this change.";
-    if (status === 409) return "This branch code is already in use.";
+    if (status === 409)
+      return change.kind === "archive"
+        ? "Move or issue the remaining stock before archiving this branch."
+        : "This branch code is already in use.";
     if (status === 404)
       return "This branch is unavailable. Refresh the branch list.";
     if (status === 400) return "Check the branch details and try again.";
