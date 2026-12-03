@@ -1,5 +1,6 @@
 import "server-only";
 
+import { connection } from "next/server";
 import { isRecord } from "../auth/contracts";
 import { requestCatalog } from "../catalog/catalog.server";
 import { isText } from "../catalog/contracts";
@@ -7,6 +8,21 @@ import { isStockDate } from "./contracts";
 
 const quantityPattern = /^-?[0-9]{1,40}(?:\.[0-9]{1,3})?$/u;
 const countPattern = /^[0-9]{1,20}$/u;
+const day = 86_400_000;
+
+export async function resolveStockReportDates(
+  from: string | string[] | undefined,
+  to: string | string[] | undefined,
+) {
+  if (from !== undefined && to !== undefined) return { from, to };
+
+  await connection();
+  const kigaliNow = Date.now() + 2 * 60 * 60 * 1000;
+  return {
+    from: from ?? new Date(kigaliNow - 29 * day).toISOString().slice(0, 10),
+    to: to ?? new Date(kigaliNow).toISOString().slice(0, 10),
+  };
+}
 
 function isQuantity(value: unknown): value is string {
   return typeof value === "string" && quantityPattern.test(value);
