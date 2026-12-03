@@ -64,6 +64,13 @@ export const permissionGroups = [
     ],
   },
   {
+    title: "Inventory",
+    permissions: [
+      ["organization.stock.read", "View balances and stock movements"],
+      ["organization.stock.manage", "Receive, issue, and transfer stock"],
+    ],
+  },
+  {
     title: "Audit logs",
     permissions: [
       ["organization.audit.export", "View and export access audit logs"],
