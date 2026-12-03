@@ -1,7 +1,7 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useId, useRef, useState } from "react";
+import { useId, useState } from "react";
 import { Button } from "@/components/shared/button";
 import { Dialog } from "@/components/shared/dialog";
 import { Form } from "@/components/shared/form";
@@ -23,9 +23,8 @@ const kinds = [
 ];
 
 export function CatalogEditor({ action, item }: EditorProps) {
-  const [open, setOpen] = useState(false);
+  const [trigger, setTrigger] = useState<HTMLButtonElement | null>(null);
   const [pending, setPending] = useState(false);
-  const trigger = useRef<HTMLButtonElement>(null);
   const id = useId();
   const router = useRouter();
   const toast = useToast();
@@ -34,7 +33,6 @@ export function CatalogEditor({ action, item }: EditorProps) {
   return (
     <>
       <Button
-        ref={trigger}
         size="sm"
         variant={action === "create" ? "primary" : "ghost"}
         icon={
@@ -46,11 +44,11 @@ export function CatalogEditor({ action, item }: EditorProps) {
         aria-label={
           item ? `${archive ? "Archive" : "Edit"} ${item.name}` : undefined
         }
-        onClick={() => setOpen(true)}
+        onClick={(event) => setTrigger(event.currentTarget)}
       >
         {action === "create" ? "Add item" : archive ? "Archive" : "Edit"}
       </Button>
-      {open && (
+      {trigger && (
         <Dialog
           title={
             action === "create"
@@ -59,16 +57,16 @@ export function CatalogEditor({ action, item }: EditorProps) {
                 ? "Archive catalog item"
                 : "Edit catalog item"
           }
-          returnFocus={trigger.current}
+          returnFocus={trigger}
           dismissible={!pending}
-          onClose={() => setOpen(false)}
+          onClose={() => setTrigger(null)}
           footer={
             <div className={styles.actions}>
               <Button
                 variant="secondary"
                 icon={<Icon name="close" />}
                 disabled={pending}
-                onClick={() => setOpen(false)}
+                onClick={() => setTrigger(null)}
                 data-autofocus={archive || undefined}
               >
                 Cancel
@@ -96,14 +94,14 @@ export function CatalogEditor({ action, item }: EditorProps) {
                 else {
                   if (result.kind === "success") toast.success(result.message);
                   else toast.warning(result.message);
-                  setOpen(false);
+                  setTrigger(null);
                   router.refresh();
                 }
               } catch {
                 toast.warning(
                   "We couldn’t confirm the change. Review the catalog before trying again.",
                 );
-                setOpen(false);
+                setTrigger(null);
                 router.refresh();
               } finally {
                 setPending(false);
