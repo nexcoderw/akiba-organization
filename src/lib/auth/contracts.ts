@@ -265,6 +265,7 @@ export function safeDestination(value: unknown): string {
     case "/reports":
     case "/audit-logs":
     case "/workspace/products":
+    case "/workspace/inventory":
       return value;
     default:
       return "/";
