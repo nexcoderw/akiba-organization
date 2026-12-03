@@ -15,6 +15,7 @@ export const navigationLinks: readonly NavigationItem[] = [
     icon: "products",
   },
   { label: "Roles & permissions", href: "/roles", icon: "key" },
+  { label: "Inventory", href: "/workspace/inventory", icon: "inventory" },
   { label: "Reports", href: "/reports", icon: "reports" },
   { label: "Branches", href: "/branches", icon: "branches" },
   { label: "Audit logs", href: "/audit-logs", icon: "audit" },
@@ -47,13 +48,6 @@ const plannedGroups: readonly {
         icon: "sales",
         description:
           "Manage sales orders and follow their progress through fulfillment.",
-      },
-      {
-        slug: "inventory",
-        label: "Inventory",
-        icon: "inventory",
-        description:
-          "Track stock levels, movements, and adjustments across branches.",
       },
       {
         slug: "suppliers",

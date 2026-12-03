@@ -7,6 +7,7 @@ import { PageHeader, PageToolbar } from "@/components/shared/page-header";
 import { Select } from "@/components/shared/select";
 import { readCatalog } from "@/lib/catalog/catalog.server";
 import { catalogHref, isKind, isText } from "@/lib/catalog/contracts";
+import { inventoryHref } from "@/lib/inventory/contracts";
 import { isRoleId } from "@/lib/roles/contracts";
 import { CatalogEditor } from "./catalog-editor";
 import styles from "./catalog-workspace.module.css";
@@ -120,6 +121,7 @@ export async function CatalogWorkspace({
                     <th scope="col">Unit</th>
                     <th scope="col">Price</th>
                     <th scope="col">Status</th>
+                    <th scope="col">Inventory</th>
                     {result.canManage && <th scope="col">Actions</th>}
                   </tr>
                 </thead>
@@ -136,6 +138,17 @@ export async function CatalogWorkspace({
                         {item.currency} {item.price}
                       </td>
                       <td>{item.archivedAt ? "Archived" : "Active"}</td>
+                      <td>
+                        {item.kind === "product" && (
+                          <Link
+                            href={`${inventoryHref}?product=${item.id}`}
+                            aria-label={`View stock for ${item.name}`}
+                            prefetch={false}
+                          >
+                            View stock
+                          </Link>
+                        )}
+                      </td>
                       {result.canManage && (
                         <td>
                           {!item.archivedAt && (

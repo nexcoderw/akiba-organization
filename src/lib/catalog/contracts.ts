@@ -21,6 +21,9 @@ export const auditActions = {
   catalog_item_created: "Item created",
   catalog_item_edited: "Item edited",
   catalog_item_archived: "Item archived",
+  stock_received: "Stock received",
+  stock_issued: "Stock issued",
+  stock_transferred: "Stock transferred",
 } as const;
 
 export type AuditAction = keyof typeof auditActions;
