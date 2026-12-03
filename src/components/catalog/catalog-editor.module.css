@@ -1,0 +1,16 @@
+.form,
+.fields {
+  display: grid;
+  gap: var(--space-4);
+}
+
+.fields {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr));
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: var(--space-3);
+}
