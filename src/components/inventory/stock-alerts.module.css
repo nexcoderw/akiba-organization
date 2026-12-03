@@ -1,0 +1,43 @@
+.workspace {
+  display: grid;
+  min-inline-size: 0;
+  gap: var(--space-5);
+}
+
+.alerts {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  grid-template-columns: repeat(auto-fill, minmax(min(18rem, 100%), 1fr));
+  gap: var(--space-3);
+  list-style: none;
+}
+
+.alerts a {
+  display: grid;
+  block-size: 100%;
+  gap: var(--space-2);
+  padding: var(--space-4);
+  border: 1px solid var(--ui-divider);
+  border-radius: var(--radius-panel);
+  background: var(--ui-surface);
+  overflow-wrap: anywhere;
+}
+
+.alerts a:hover {
+  background: var(--ui-subtle);
+}
+
+.alerts span {
+  color: var(--ui-muted);
+}
+
+.alerts p {
+  margin: 0;
+}
+
+.links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+}
