@@ -6,7 +6,7 @@ import { getAuthConfig } from "../auth/backend.server";
 import { isRecord } from "../auth/contracts";
 import { browserOriginAllowed } from "../auth/policy";
 import { isRoleId } from "../roles/contracts";
-import { requestCatalog } from "./catalog.server";
+import { requestCatalog, type CatalogPath } from "./catalog.server";
 import {
   catalogHref,
   isCurrency,
@@ -82,7 +82,7 @@ export async function saveCatalogItem(form: FormData): Promise<CatalogResult> {
       )
     )
       return { kind: "error", message: "Reload the page and try again." };
-    const path =
+    const path: CatalogPath =
       action === "create"
         ? "/catalog"
         : action === "archive"
