@@ -1,0 +1,88 @@
+.workspace,
+.section {
+  display: grid;
+  min-inline-size: 0;
+  gap: var(--space-4);
+}
+
+.workspace {
+  gap: var(--space-5);
+}
+
+.search,
+.links,
+.sectionHeader {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: var(--space-3);
+}
+
+.sectionHeader {
+  align-items: baseline;
+  justify-content: space-between;
+}
+
+.products {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  grid-template-columns: repeat(auto-fill, minmax(min(15rem, 100%), 1fr));
+  gap: var(--space-3);
+  list-style: none;
+}
+
+.products a,
+.table {
+  border: 1px solid var(--ui-divider);
+  border-radius: var(--radius-panel);
+  background: var(--ui-surface);
+}
+
+.products a {
+  display: grid;
+  block-size: 100%;
+  padding: var(--space-4);
+  gap: var(--space-2);
+  overflow-wrap: anywhere;
+}
+
+.products a:hover {
+  background: var(--ui-subtle);
+}
+
+.table {
+  overflow: auto;
+}
+
+.table table {
+  inline-size: 100%;
+  border-collapse: collapse;
+  text-align: start;
+}
+
+.table :is(th, td) {
+  padding: var(--space-3);
+  border-block-end: 1px solid var(--ui-divider);
+  text-align: start;
+}
+
+.table thead {
+  background: var(--ui-subtle);
+}
+
+.table tbody tr:last-child :is(th, td) {
+  border-block-end: 0;
+}
+
+.table small,
+.products small {
+  display: block;
+  color: var(--ui-muted);
+  overflow-wrap: anywhere;
+}
+
+.quantity {
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
