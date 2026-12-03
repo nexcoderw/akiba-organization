@@ -1,0 +1,96 @@
+.activity,
+.events {
+  display: grid;
+  gap: var(--space-4);
+  min-inline-size: 0;
+}
+
+.filters,
+.summary,
+.pagination {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+}
+
+.filters {
+  align-items: end;
+}
+
+.dateField {
+  display: grid;
+  gap: var(--space-1);
+  color: var(--ui-muted);
+  font-size: var(--text-small);
+}
+
+.dateField input {
+  min-block-size: 2.75rem;
+  max-inline-size: 100%;
+  padding-inline: var(--space-3);
+  border: 1px solid var(--ui-border);
+  border-radius: var(--ui-radius);
+  background: var(--ui-surface);
+  color: var(--ui-text);
+  font: inherit;
+}
+
+.events {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.event {
+  padding: var(--space-4);
+  border: 1px solid var(--ui-divider);
+  border-radius: var(--ui-radius);
+  background: var(--ui-surface);
+}
+
+.summary {
+  justify-content: space-between;
+  overflow-wrap: anywhere;
+}
+
+.summary h3 {
+  font-size: var(--text-h5);
+}
+
+.summary p,
+.summary time {
+  color: var(--ui-muted);
+  font-size: var(--text-small);
+}
+
+.event summary {
+  inline-size: fit-content;
+  padding-block: var(--space-2);
+  color: var(--ui-primary);
+  cursor: pointer;
+}
+
+.changes {
+  display: grid;
+  gap: var(--space-2);
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.changes div {
+  padding: var(--space-2);
+  border-radius: var(--ui-radius);
+  background: var(--ui-subtle);
+}
+
+.changes dt {
+  font-weight: var(--weight-semibold);
+}
+
+.changes dd {
+  margin: 0;
+}
+
+.pagination {
+  justify-content: flex-end;
+}
