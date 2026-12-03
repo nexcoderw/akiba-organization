@@ -15,6 +15,7 @@ import { readStock, readStockProducts } from "@/lib/inventory/inventory.server";
 import { isText } from "@/lib/catalog/contracts";
 import { StockAlerts } from "./stock-alerts";
 import { StockMovementDialog } from "./stock-movement-dialog";
+import { StockReportWorkspace } from "./stock-report-workspace";
 import { StockThresholdDialog } from "./stock-threshold-dialog";
 import styles from "./inventory-workspace.module.css";
 
@@ -51,6 +52,19 @@ export async function InventoryWorkspace({
       />
     );
   const productId = cursor(params.product);
+  if (
+    productId &&
+    isBranchCode(params.branch) &&
+    (params.view === "report" || params.view === "reconciliation")
+  )
+    return (
+      <StockReportWorkspace
+        productId={productId}
+        branch={params.branch}
+        view={params.view}
+        params={params}
+      />
+    );
   if (productId) return <ProductStock productId={productId} params={params} />;
 
   const q = isText(params.q, 80) ? params.q.trim() : "";
@@ -211,6 +225,7 @@ async function ProductStock({
                       <th scope="col">Usable</th>
                       <th scope="col">Expiry</th>
                       <th scope="col">Low-stock threshold</th>
+                      <th scope="col">Analysis</th>
                     </tr>
                   </thead>
                   <tbody>
@@ -250,6 +265,24 @@ async function ProductStock({
                               unit={result.unit}
                             />
                           )}
+                        </td>
+                        <td>
+                          <div className={styles.analysisLinks}>
+                            <Link
+                              href={`${inventoryHref}?${new URLSearchParams({ product: productId, branch: branch.code, view: "report" })}`}
+                              aria-label={`Movement report for ${branch.name}`}
+                              prefetch={false}
+                            >
+                              Report
+                            </Link>
+                            <Link
+                              href={`${inventoryHref}?${new URLSearchParams({ product: productId, branch: branch.code, view: "reconciliation" })}`}
+                              aria-label={`Reconcile stock at ${branch.name}`}
+                              prefetch={false}
+                            >
+                              Reconcile
+                            </Link>
+                          </div>
                         </td>
                       </tr>
                     ))}
