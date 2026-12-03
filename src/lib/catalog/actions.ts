@@ -108,6 +108,14 @@ export async function saveCatalogItem(form: FormData): Promise<CatalogResult> {
         kind: "error",
         message: "This SKU already belongs to a catalog item.",
       };
+    if (isRecord(body) && body.code === "STOCK_RESOURCE_CONFLICT")
+      return {
+        kind: "error",
+        message:
+          action === "archive"
+            ? "Move or issue the remaining stock before archiving this item."
+            : "A product with stock history must keep its type and unit.",
+      };
     if (status === 400) return invalid;
     if (status === 401 || status === 403)
       return {
