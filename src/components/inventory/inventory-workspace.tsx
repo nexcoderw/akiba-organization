@@ -7,12 +7,15 @@ import { PageHeader } from "@/components/shared/page-header";
 import {
   inventoryHref,
   isBranchCode,
+  isStockDate,
   operationId,
   stockKinds,
 } from "@/lib/inventory/contracts";
 import { readStock, readStockProducts } from "@/lib/inventory/inventory.server";
 import { isText } from "@/lib/catalog/contracts";
+import { StockAlerts } from "./stock-alerts";
 import { StockMovementDialog } from "./stock-movement-dialog";
+import { StockThresholdDialog } from "./stock-threshold-dialog";
 import styles from "./inventory-workspace.module.css";
 
 const clock = new Intl.DateTimeFormat("en-GB", {
@@ -40,6 +43,13 @@ export async function InventoryWorkspace({
   searchParams: Promise<Params>;
 }) {
   const params = await searchParams;
+  if (params.view === "alerts")
+    return (
+      <StockAlerts
+        afterProduct={params.afterProduct}
+        afterBranch={params.afterBranch}
+      />
+    );
   const productId = cursor(params.product);
   if (productId) return <ProductStock productId={productId} params={params} />;
 
@@ -55,6 +65,13 @@ export async function InventoryWorkspace({
       <PageHeader
         title="Inventory"
         description="Check branch balances and record stock movements."
+        actions={
+          list.kind === "ready" ? (
+            <Link href={`${inventoryHref}?view=alerts`} prefetch={false}>
+              Stock alerts
+            </Link>
+          ) : undefined
+        }
       />
       {list.kind === "ready" ? (
         <>
@@ -138,8 +155,13 @@ async function ProductStock({
     ? params.branchAfter
     : "";
   const query = new URLSearchParams();
+  const lotBranch = isBranchCode(params.lotBranch) ? params.lotBranch : "";
+  const lotAfter =
+    lotBranch && isStockDate(params.lotAfter) ? params.lotAfter : "";
   if (after) query.set("after", after);
   if (branchAfter) query.set("branchAfter", branchAfter);
+  if (lotBranch) query.set("lotBranch", lotBranch);
+  if (lotAfter) query.set("lotAfter", lotAfter);
   const result = await readStock(productId, query);
   query.set("product", productId);
 
@@ -186,6 +208,9 @@ async function ProductStock({
                       <th scope="col">Branch</th>
                       <th scope="col">Code</th>
                       <th scope="col">On hand</th>
+                      <th scope="col">Usable</th>
+                      <th scope="col">Expiry</th>
+                      <th scope="col">Low-stock threshold</th>
                     </tr>
                   </thead>
                   <tbody>
@@ -197,6 +222,35 @@ async function ProductStock({
                         </th>
                         <td>{branch.code}</td>
                         <td className={styles.quantity}>{branch.quantity}</td>
+                        <td className={styles.quantity}>
+                          {branch.usable}
+                          {branch.lowStock && <small>Low stock</small>}
+                        </td>
+                        <td>
+                          {/[^0.]/u.test(branch.expired) && (
+                            <small>{branch.expired} expired</small>
+                          )}
+                          {/[^0.]/u.test(branch.expiring) && (
+                            <small>{branch.expiring} due within 30 days</small>
+                          )}
+                          <Link
+                            href={`${inventoryHref}?${new URLSearchParams({ product: productId, lotBranch: branch.code })}#stock-expiry`}
+                            aria-label={`View expiry lots at ${branch.name}`}
+                            prefetch={false}
+                          >
+                            View lots
+                          </Link>
+                        </td>
+                        <td>
+                          {branch.threshold ?? "—"}
+                          {result.canPost && branch.active && (
+                            <StockThresholdDialog
+                              productId={productId}
+                              branch={branch}
+                              unit={result.unit}
+                            />
+                          )}
+                        </td>
                       </tr>
                     ))}
                   </tbody>
@@ -222,6 +276,58 @@ async function ProductStock({
               </nav>
             )}
           </section>
+          {lotBranch && (
+            <section className={styles.section} aria-labelledby="stock-expiry">
+              <h2 id="stock-expiry">Expiry lots · {lotBranch}</h2>
+              {result.lots.length ? (
+                <div
+                  className={styles.table}
+                  role="region"
+                  aria-label="Expiry lots"
+                  tabIndex={0}
+                >
+                  <table>
+                    <thead>
+                      <tr>
+                        <th scope="col">Expiry date</th>
+                        <th scope="col">On hand ({result.unit})</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {result.lots.map((lot) => (
+                        <tr key={lot.expiresOn}>
+                          <th scope="row">
+                            <time dateTime={lot.expiresOn}>
+                              {lot.expiresOn}
+                            </time>
+                          </th>
+                          <td className={styles.quantity}>{lot.quantity}</td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              ) : (
+                <p>No dated stock on this page.</p>
+              )}
+              {(lotAfter || result.nextLot) && (
+                <nav className={styles.links} aria-label="Expiry lot pages">
+                  {lotAfter && (
+                    <Link href={`${href(query, "lotAfter", "")}#stock-expiry`}>
+                      First page
+                    </Link>
+                  )}
+                  {result.nextLot && (
+                    <Link
+                      href={`${href(query, "lotAfter", result.nextLot)}#stock-expiry`}
+                    >
+                      Next page
+                    </Link>
+                  )}
+                </nav>
+              )}
+            </section>
+          )}
           <section className={styles.section} aria-labelledby="stock-history">
             <div className={styles.sectionHeader}>
               <h2 id="stock-history">Movement history</h2>
@@ -259,7 +365,15 @@ async function ProductStock({
                         </th>
                         <td>{movement.source ?? "—"}</td>
                         <td>{movement.destination ?? "—"}</td>
-                        <td className={styles.quantity}>{movement.quantity}</td>
+                        <td className={styles.quantity}>
+                          {movement.quantity}
+                          {movement.earliestExpiry && (
+                            <small>
+                              {movement.datedQuantity} dated · earliest{" "}
+                              {movement.earliestExpiry}
+                            </small>
+                          )}
+                        </td>
                         <td>{movement.reason}</td>
                         <td>{movement.actorName}</td>
                         <td>
