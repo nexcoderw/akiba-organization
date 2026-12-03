@@ -29,6 +29,9 @@ const fieldLabels: Readonly<Record<string, string>> = {
   destination: "Destination branch",
   sourceBalance: "Source balance",
   destinationBalance: "Destination balance",
+  expiry: "Expiry date",
+  branch: "Branch",
+  lowStockThreshold: "Low-stock threshold",
 };
 
 const dateTime = new Intl.DateTimeFormat("en-GB", {
