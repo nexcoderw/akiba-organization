@@ -149,7 +149,7 @@ export function StockMovementDialog({
                     disabled={pending}
                   />
                 )}
-                {kind !== "issue" && (
+                {(kind === "receipt" || kind === "transfer") && (
                   <Input
                     id={`${id}-destination`}
                     name="destination"
@@ -158,6 +158,21 @@ export function StockMovementDialog({
                     placeholder="e.g. remera"
                     maxLength={48}
                     required
+                    disabled={pending}
+                  />
+                )}
+                {(kind === "receipt" || kind === "waste") && (
+                  <Input
+                    key={kind}
+                    id={`${id}-expiry`}
+                    name="expiresOn"
+                    type="date"
+                    label="Expiry date"
+                    hint={
+                      kind === "waste"
+                        ? "Enter the date shown under Expiry lots, or leave blank to remove undated stock."
+                        : "Leave blank when the stock has no expiry date."
+                    }
                     disabled={pending}
                   />
                 )}
@@ -176,7 +191,11 @@ export function StockMovementDialog({
                   id={`${id}-reason`}
                   name="reason"
                   label="Reason"
-                  placeholder="e.g. Supplier delivery"
+                  placeholder={
+                    kind === "waste"
+                      ? "e.g. Damaged during handling"
+                      : "e.g. Supplier delivery"
+                  }
                   maxLength={160}
                   required
                   disabled={pending}
