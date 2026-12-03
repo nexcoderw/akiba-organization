@@ -1,0 +1,105 @@
+.workspace,
+.panel {
+  display: grid;
+  min-inline-size: 0;
+  gap: var(--space-4);
+}
+
+.workspace {
+  gap: var(--space-5);
+}
+
+.tabs,
+.filters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: var(--space-3);
+}
+
+.tabs a {
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-panel);
+}
+
+.tabs a[aria-current="page"] {
+  background: var(--ui-subtle);
+  font-weight: 700;
+}
+
+.panel {
+  padding: var(--space-4);
+  border: 1px solid var(--ui-divider);
+  border-radius: var(--radius-panel);
+  background: var(--ui-surface);
+}
+
+.note {
+  color: var(--ui-muted);
+}
+
+.status {
+  margin: 0;
+  font-weight: 700;
+}
+
+.status[data-mismatch="true"] {
+  border-inline-start: 0.25rem solid currentColor;
+  padding-inline-start: var(--space-3);
+}
+
+.totals {
+  display: grid;
+  margin: 0;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 10rem), 1fr));
+  gap: var(--space-3);
+}
+
+.totals div {
+  padding: var(--space-3);
+  border-radius: var(--radius-panel);
+  background: var(--ui-subtle);
+}
+
+.totals dt {
+  color: var(--ui-muted);
+}
+
+.totals dd {
+  margin: var(--space-2) 0 0;
+  font-size: 1.25rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+
+.totals dd small {
+  font-size: 0.75em;
+  font-weight: 400;
+}
+
+.table {
+  overflow: auto;
+  border: 1px solid var(--ui-divider);
+  border-radius: var(--radius-panel);
+}
+
+.table table {
+  inline-size: 100%;
+  border-collapse: collapse;
+}
+
+.table :is(th, td) {
+  padding: var(--space-3);
+  border-block-end: 1px solid var(--ui-divider);
+  text-align: start;
+  font-variant-numeric: tabular-nums;
+}
+
+.table thead {
+  background: var(--ui-subtle);
+}
+
+.table tbody tr:last-child :is(th, td) {
+  border-block-end: 0;
+}
