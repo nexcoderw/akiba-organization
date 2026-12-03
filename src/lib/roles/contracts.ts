@@ -57,8 +57,18 @@ export const permissionGroups = [
     ],
   },
   {
+    title: "Products & services",
+    permissions: [
+      ["organization.catalog.read", "View products and services"],
+      ["organization.catalog.manage", "Create, edit and archive catalog items"],
+    ],
+  },
+  {
     title: "Audit logs",
-    permissions: [["organization.audit.export", "View and export audit logs"]],
+    permissions: [
+      ["organization.audit.export", "View and export access audit logs"],
+      ["organization.audit.business.read", "View business activity"],
+    ],
   },
 ] as const;
 
