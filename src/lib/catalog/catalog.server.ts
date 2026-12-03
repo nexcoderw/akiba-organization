@@ -7,7 +7,8 @@ import { ownerCookies } from "../auth/policy";
 import { parseBusinessEvent, parseItem, parsePage } from "./contracts";
 
 const base = "/api/v1/owner/organizations";
-type CatalogPath = "/catalog" | `/catalog/${string}` | "/audit-logs/business";
+export type CatalogPath =
+  "/catalog" | `/catalog/${string}` | "/audit-logs/business";
 
 export async function requestCatalog(
   path: CatalogPath,
