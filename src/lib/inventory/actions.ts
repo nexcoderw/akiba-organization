@@ -11,6 +11,7 @@ import {
   inventoryHref,
   isBranchCode,
   isStockKind,
+  isStockDate,
   operationId,
   stockQuantity,
 } from "./contracts";
@@ -26,6 +27,10 @@ const stockErrors = new Map([
     "This operation key was already used. Review the movement history.",
   ],
   ["STOCK_RESOURCE_CONFLICT", "Choose an active product and active branches."],
+  [
+    "STOCK_EXPIRY_CONFLICT",
+    "Check the expiry date and the available quantity for the stock you selected.",
+  ],
 ]);
 
 const invalid = {
@@ -52,6 +57,8 @@ export async function postStock(form: FormData) {
   const rawQuantity = form.get("quantity");
   const quantity = typeof rawQuantity === "string" ? rawQuantity.trim() : "";
   const reason = form.get("reason");
+  const rawExpiry = form.get("expiresOn");
+  const expiresOn = typeof rawExpiry === "string" ? rawExpiry : "";
   if (
     typeof productId !== "string" ||
     !operationId.test(productId) ||
@@ -59,7 +66,11 @@ export async function postStock(form: FormData) {
     !operationId.test(key) ||
     !isStockKind(kind) ||
     (kind === "receipt" ? source !== "" : !isBranchCode(source)) ||
-    (kind === "issue" ? destination !== "" : !isBranchCode(destination)) ||
+    (kind === "issue" || kind === "waste"
+      ? destination !== ""
+      : !isBranchCode(destination)) ||
+    (expiresOn !== "" &&
+      (!isStockDate(expiresOn) || (kind !== "receipt" && kind !== "waste"))) ||
     (kind === "transfer" && source === destination) ||
     !stockQuantity.test(quantity) ||
     !/[1-9]/u.test(quantity) ||
@@ -89,6 +100,7 @@ export async function postStock(form: FormData) {
           source: source || undefined,
           destination: destination || undefined,
           quantity,
+          expiresOn: expiresOn || undefined,
           reason: reason.trim(),
         },
       },
@@ -122,4 +134,51 @@ export async function postStock(form: FormData) {
     return uncertain;
   }
   return uncertain;
+}
+
+export async function saveStockThreshold(
+  form: FormData,
+): Promise<string | null> {
+  const productId = form.get("productId");
+  const branch = form.get("branch");
+  const value = form.get("threshold");
+  if (
+    typeof productId !== "string" ||
+    !operationId.test(productId) ||
+    !isBranchCode(branch) ||
+    typeof value !== "string" ||
+    (value.trim() && !stockQuantity.test(value.trim()))
+  )
+    return "Enter a valid low-stock threshold or leave it blank to clear it.";
+
+  try {
+    if (
+      !browserOriginAllowed(
+        new Headers(await headers()),
+        getAuthConfig().adminOrigin,
+        true,
+      )
+    )
+      return "Reload the page and try again.";
+    const { status } = await requestCatalog(
+      `/inventory/${productId}/threshold`,
+      {
+        method: "PATCH",
+        data: { branch, quantity: value.trim() || null },
+      },
+    );
+    if (status === 204) {
+      revalidatePath(inventoryHref);
+      revalidatePath("/audit-logs");
+      return null;
+    }
+    if (status === 401 || status === 403)
+      return "Your session does not allow threshold changes.";
+    if (status === 404 || status === 409)
+      return "The product or branch is no longer available.";
+    if (status === 400) return "Check the threshold and try again.";
+  } catch {
+    return "We couldn’t confirm the change. Refresh the branch balance before trying again.";
+  }
+  return "We couldn’t confirm the change. Refresh the branch balance before trying again.";
 }
