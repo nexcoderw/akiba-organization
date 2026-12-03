@@ -1,0 +1,60 @@
+.workspace {
+  display: grid;
+  gap: var(--space-5);
+  min-inline-size: 0;
+}
+
+.filters,
+.rowActions,
+.pagination {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+}
+
+.filters {
+  align-items: end;
+}
+
+.table {
+  overflow: auto;
+  border: 1px solid var(--ui-divider);
+  border-radius: var(--radius-panel);
+  background: var(--ui-surface);
+}
+
+.table table {
+  border-collapse: collapse;
+  inline-size: 100%;
+  text-align: start;
+}
+
+.table th,
+.table td {
+  padding: var(--space-3) var(--space-4);
+  border-block-end: 1px solid var(--ui-divider);
+  text-align: start;
+}
+
+.table thead {
+  background: var(--ui-subtle);
+}
+
+.table tbody tr:last-child :is(th, td) {
+  border-block-end: 0;
+}
+
+.table small {
+  display: block;
+  color: var(--ui-muted);
+  overflow-wrap: anywhere;
+}
+
+.price {
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.pagination {
+  justify-content: flex-end;
+}

@@ -9,14 +9,22 @@ import {
 test("lists all implemented organization workspaces in the sidebar", () => {
   assert.deepEqual(
     navigationLinks.map(({ href }) => href),
-    ["/", "/team", "/roles", "/reports", "/branches", "/audit-logs"],
+    [
+      "/",
+      "/team",
+      "/workspace/products",
+      "/roles",
+      "/reports",
+      "/branches",
+      "/audit-logs",
+    ],
   );
 });
 
 test("links each planned workspace once and preserves its route slug", () => {
   const links = navigationGroups.flatMap(({ links }) => links);
   assert.equal(new Set(links.map(({ href }) => href)).size, links.length);
-  assert.equal(plannedWorkspaces.length, 13);
+  assert.equal(plannedWorkspaces.length, 12);
   assert.deepEqual(
     links.slice(navigationLinks.length).map(({ href }) => href),
     plannedWorkspaces.map(({ slug }) => `/workspace/${slug}`),

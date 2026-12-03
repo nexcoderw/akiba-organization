@@ -9,6 +9,11 @@ type NavigationItem = {
 export const navigationLinks: readonly NavigationItem[] = [
   { label: "Dashboard", href: "/", icon: "dashboard" },
   { label: "Team", href: "/team", icon: "team" },
+  {
+    label: "Products & services",
+    href: "/workspace/products",
+    icon: "products",
+  },
   { label: "Roles & permissions", href: "/roles", icon: "key" },
   { label: "Reports", href: "/reports", icon: "reports" },
   { label: "Branches", href: "/branches", icon: "branches" },
@@ -42,12 +47,6 @@ const plannedGroups: readonly {
         icon: "sales",
         description:
           "Manage sales orders and follow their progress through fulfillment.",
-      },
-      {
-        slug: "products",
-        label: "Products & services",
-        icon: "products",
-        description: "Maintain your catalog, pricing, and service details.",
       },
       {
         slug: "inventory",
