@@ -22,6 +22,13 @@ const fieldLabels: Readonly<Record<string, string>> = {
   price: "Selling price",
   currency: "Currency",
   status: "Status",
+  quantity: "Quantity",
+  reason: "Reason",
+  movement: "Movement ID",
+  source: "Source branch",
+  destination: "Destination branch",
+  sourceBalance: "Source balance",
+  destinationBalance: "Destination balance",
 };
 
 const dateTime = new Intl.DateTimeFormat("en-GB", {
