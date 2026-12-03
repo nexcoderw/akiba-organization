@@ -24,6 +24,8 @@ export const auditActions = {
   stock_received: "Stock received",
   stock_issued: "Stock issued",
   stock_transferred: "Stock transferred",
+  stock_wasted: "Stock discarded",
+  stock_threshold_changed: "Low-stock threshold changed",
 } as const;
 
 export type AuditAction = keyof typeof auditActions;
