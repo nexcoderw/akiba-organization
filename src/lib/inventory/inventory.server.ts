@@ -4,7 +4,16 @@ import { isRecord } from "../auth/contracts";
 import { requestCatalog } from "../catalog/catalog.server";
 import { isText, parsePage, skuPattern } from "../catalog/contracts";
 import { isRoleId } from "../roles/contracts";
-import { isBranchCode, isStockKind, stockQuantity } from "./contracts";
+import {
+  isBranchCode,
+  isStockDate,
+  isStockKind,
+  stockQuantity,
+} from "./contracts";
+
+function isQuantity(value: unknown): value is string {
+  return typeof value === "string" && stockQuantity.test(value);
+}
 
 function parseProduct(value: unknown) {
   if (!isRecord(value)) return null;
@@ -21,18 +30,67 @@ function parseProduct(value: unknown) {
 
 function parseBranch(value: unknown) {
   if (!isRecord(value)) return null;
-  const { code, name, quantity, active } = value;
+  const {
+    code,
+    name,
+    quantity,
+    active,
+    usable,
+    expired,
+    expiring,
+    threshold,
+    lowStock,
+  } = value;
   if (
     !isBranchCode(code) ||
     typeof name !== "string" ||
     !name.trim() ||
     name.length > 120 ||
-    typeof quantity !== "string" ||
-    !stockQuantity.test(quantity) ||
+    !isQuantity(quantity) ||
+    !isQuantity(usable) ||
+    !isQuantity(expired) ||
+    !isQuantity(expiring) ||
+    (threshold !== null && !isQuantity(threshold)) ||
+    typeof lowStock !== "boolean" ||
     typeof active !== "boolean"
   )
     return null;
-  return { code, name, quantity, active };
+  return {
+    code,
+    name,
+    quantity,
+    active,
+    usable,
+    expired,
+    expiring,
+    threshold,
+    lowStock,
+  };
+}
+
+function parseAlert(value: unknown) {
+  if (!isRecord(value)) return null;
+  const branch = parseBranch(value);
+  const { productId, branchId, productName, unit } = value;
+  if (
+    !branch ||
+    !isRoleId(productId) ||
+    !isRoleId(branchId) ||
+    !isText(productName, 160) ||
+    !isText(unit, 32)
+  )
+    return null;
+  return { ...branch, productId, branchId, productName, unit };
+}
+
+function parseLot(value: unknown) {
+  if (
+    !isRecord(value) ||
+    !isStockDate(value.expiresOn) ||
+    !isQuantity(value.quantity)
+  )
+    return null;
+  return { expiresOn: value.expiresOn, quantity: value.quantity };
 }
 
 function parseMovement(value: unknown) {
@@ -46,14 +104,17 @@ function parseMovement(value: unknown) {
     reason,
     actorName,
     occurredAt,
+    earliestExpiry,
+    datedQuantity,
   } = value;
   if (
     !isRoleId(id) ||
     !isStockKind(kind) ||
     (source !== null && !isBranchCode(source)) ||
     (destination !== null && !isBranchCode(destination)) ||
-    typeof quantity !== "string" ||
-    !stockQuantity.test(quantity) ||
+    !isQuantity(quantity) ||
+    !isQuantity(datedQuantity) ||
+    (earliestExpiry !== null && !isStockDate(earliestExpiry)) ||
     !isText(reason, 160) ||
     !isText(actorName, 160) ||
     !isText(occurredAt, 40) ||
@@ -69,7 +130,32 @@ function parseMovement(value: unknown) {
     reason,
     actorName,
     occurredAt,
+    earliestExpiry,
+    datedQuantity,
   };
+}
+
+export async function readStockAlerts(query: URLSearchParams) {
+  try {
+    const { status, body } = await requestCatalog("/inventory/alerts", {
+      query,
+    });
+    if (status === 401 || status === 403) return { kind: "denied" } as const;
+    if (
+      status === 200 &&
+      isRecord(body) &&
+      typeof body.hasMore === "boolean" &&
+      Array.isArray(body.items) &&
+      body.items.length <= 25
+    ) {
+      const items = body.items.map(parseAlert);
+      if (items.every((item) => item !== null))
+        return { kind: "ready", items, hasMore: body.hasMore } as const;
+    }
+  } catch {
+    return { kind: "unavailable" } as const;
+  }
+  return { kind: "unavailable" } as const;
 }
 
 export async function readStockProducts(query: URLSearchParams) {
@@ -94,7 +180,8 @@ export async function readStock(productId: string, query: URLSearchParams) {
     if (status === 401 || status === 403) return { kind: "denied" } as const;
     if (status === 404) return { kind: "missing" } as const;
     if (status === 200 && isRecord(body)) {
-      const { name, unit, canPost, branches, nextBranch } = body;
+      const { name, unit, canPost, branches, nextBranch, expiryLots, nextLot } =
+        body;
       const movements = parsePage(
         body.movements,
         body.nextMovement,
@@ -106,11 +193,18 @@ export async function readStock(productId: string, query: URLSearchParams) {
         isText(unit, 32) &&
         typeof canPost === "boolean" &&
         (nextBranch === null || isBranchCode(nextBranch)) &&
+        (nextLot === null || isStockDate(nextLot)) &&
+        Array.isArray(expiryLots) &&
+        expiryLots.length <= 25 &&
         Array.isArray(branches) &&
         branches.length <= 25
       ) {
         const locations = branches.map(parseBranch);
-        if (locations.every((branch) => branch !== null)) {
+        const lots = expiryLots.map(parseLot);
+        if (
+          locations.every((branch) => branch !== null) &&
+          lots.every((lot) => lot !== null)
+        ) {
           return {
             kind: "ready",
             name,
@@ -119,6 +213,8 @@ export async function readStock(productId: string, query: URLSearchParams) {
             nextBranch,
             locations,
             movements,
+            lots,
+            nextLot,
           } as const;
         }
       }
