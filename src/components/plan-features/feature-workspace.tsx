@@ -326,17 +326,21 @@ async function FeatureContent({
 export function FeatureWorkspace({
   feature,
   searchParams,
+  showHeader = true,
 }: {
   feature: Feature;
   searchParams?: SearchParams;
+  showHeader?: boolean;
 }) {
   const { title, description } = copy[feature];
   return (
     <section className={styles.workspace}>
-      <header>
-        <h1>{title}</h1>
-        <p>{description}</p>
-      </header>
+      {showHeader && (
+        <header>
+          <h1>{title}</h1>
+          <p>{description}</p>
+        </header>
+      )}
       <Suspense fallback={<LoadingState phase="workspace" />}>
         <FeatureContent feature={feature} searchParams={searchParams} />
       </Suspense>
