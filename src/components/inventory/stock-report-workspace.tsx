@@ -8,10 +8,10 @@ import { inventoryHref, isStockDate } from "@/lib/inventory/contracts";
 import {
   readStockReconciliation,
   readStockReport,
+  resolveStockReportDates,
 } from "@/lib/inventory/reports.server";
 import styles from "./stock-report-workspace.module.css";
 
-const day = 86_400_000;
 const clock = new Intl.DateTimeFormat("en-GB", {
   dateStyle: "medium",
   timeStyle: "short",
@@ -119,15 +119,7 @@ async function MovementReport({
   branch: string;
   params: Query;
 }) {
-  const kigaliNow = Date.now() + 2 * 60 * 60 * 1000;
-  const from =
-    params.from === undefined
-      ? new Date(kigaliNow - 29 * day).toISOString().slice(0, 10)
-      : params.from;
-  const to =
-    params.to === undefined
-      ? new Date(kigaliNow).toISOString().slice(0, 10)
-      : params.to;
+  const { from, to } = await resolveStockReportDates(params.from, params.to);
   const result =
     isStockDate(from) && isStockDate(to)
       ? await readStockReport(
